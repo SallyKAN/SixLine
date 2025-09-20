@@ -1,0 +1,23 @@
+page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--primary-bg);
+  color: var(--primary-text);
+}
+
+.scrollarea {
+  flex: 1;
+  overflow-y: hidden;
+  background-color: var(--primary-bg);
+}
+
+.log-item {
+  margin-top: 20rpx;
+  text-align: center;
+  color: var(--primary-text);
+}
+
+.log-item:last-child {
+  padding-bottom: env(safe-area-inset-bottom);
+}

@@ -1,0 +1,57 @@
+<!--components/common/share-modal/share-modal.wxml-->
+<view class="share-modal {{visible ? 'show' : ''}}" bindtap="onMaskTap">
+  <view class="share-content" catchtap="onContentTap">
+    <view class="share-header">
+      <text class="share-title">分享挑战</text>
+      <text class="share-close" bindtap="onClose">×</text>
+    </view>
+    
+    <view class="share-preview">
+      <view class="preview-card">
+        <view class="card-header">
+          <text class="card-title">浮络</text>
+          <text class="card-subtitle">验证浮络理论</text>
+        </view>
+        
+        <view class="card-body">
+          <text class="challenge-text">我正在挑战连接</text>
+          <text class="challenge-target">{{challenge.target}}</text>
+          <text class="challenge-desc">快来帮我一起完成挑战！</text>
+        </view>
+        
+        <view class="card-footer">
+          <text class="progress-text">当前步数: {{challenge.steps}}/6</text>
+          <view class="progress-bar">
+            <view class="progress-fill" style="width: {{progressWidth}}%"></view>
+          </view>
+        </view>
+      </view>
+    </view>
+    
+    <view class="share-options">
+      <!-- 直接分享按钮 -->
+      <button class="option-item share-button" 
+              open-type="share" 
+              data-type="friend"
+              bindtap="onDirectShare">
+        <view class="option-icon wechat">💬</view>
+        <text class="option-text">直接分享</text>
+      </button>
+      
+      <view class="option-item" bindtap="onShareToMoments">
+        <view class="option-icon moments">📱</view>
+        <text class="option-text">分享到朋友圈</text>
+      </view>
+      
+      <view class="option-item" bindtap="onSaveImage">
+        <view class="option-icon save">💾</view>
+        <text class="option-text">保存图片</text>
+      </view>
+      
+      <view class="option-item" bindtap="onCopyLink">
+        <view class="option-icon copy">📋</view>
+        <text class="option-text">复制链接</text>
+      </view>
+    </view>
+  </view>
+</view> 

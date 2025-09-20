@@ -1,0 +1,77 @@
+<!--pages/create/create.wxml-->
+<view class="container">
+  <!-- 页面标题 -->
+  <view class="header">
+    <text class="title">创建新挑战</text>
+    <text class="subtitle">设定你的连接目标</text>
+  </view>
+
+  <!-- 目标输入区域 -->
+  <view class="target-section">
+    <view class="input-group">
+      <text class="label">挑战目标</text>
+      <input class="target-input" 
+             placeholder="输入你想要连接的目标，如：NASA工程师" 
+             value="{{target}}" 
+             bindinput="onTargetInput" />
+    </view>
+    
+    <!-- 热门标签 -->
+    <view class="tags-section" wx:if="{{hotTags.length > 0}}">
+      <text class="tags-label">热门标签</text>
+      <view class="tags-list">
+        <view class="tag-item {{item.selected ? 'selected' : ''}}" 
+              wx:for="{{hotTags}}" 
+              wx:key="id"
+              bindtap="selectTag"
+              data-id="{{item.id}}">
+          <text class="tag-text">{{item.name}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 难度预估 -->
+    <view class="difficulty-section" wx:if="{{difficulty}}">
+      <text class="difficulty-label">预估难度</text>
+      <view class="difficulty-display">
+        <view class="difficulty-level difficulty-{{difficulty.level}}">
+          <text class="difficulty-text">{{difficulty.text}}</text>
+          <view class="difficulty-stars">
+            <text class="star" wx:for="{{difficulty.stars}}" wx:key="index">⭐</text>
+          </view>
+        </view>
+        <text class="difficulty-desc">{{difficulty.description}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 有趣提示 -->
+  <view class="tips-section">
+    <text class="tips-title">💡 灵感提示</text>
+    <view class="tips-list">
+      <text class="tip-item" wx:for="{{tips}}" wx:key="index">{{item}}</text>
+    </view>
+  </view>
+
+  <!-- 描述输入区域 -->
+  <view class="description-section">
+    <view class="input-group">
+      <text class="label">详细描述（可选）</text>
+      <textarea class="description-input" 
+                placeholder="添加更多细节，帮助其他人理解你的挑战..." 
+                value="{{description}}" 
+                bindinput="onDescriptionInput" />
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="actions">
+    <button class="cancel-btn" bindtap="cancel">取消</button>
+    <button class="create-btn" 
+            bindtap="createChallenge" 
+            disabled="{{!target}}">
+      创建挑战
+    </button>
+  </view>
+
+</view>

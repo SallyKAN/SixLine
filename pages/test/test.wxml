@@ -1,0 +1,79 @@
+<!--pages/test/test.wxml-->
+<view class="container">
+  <view class="section">
+    <text class="section-title">用户管理测试</text>
+    
+    <view class="user-info">
+      <text class="label">当前用户ID:</text>
+      <text class="value">{{currentUser.id || '无'}}</text>
+    </view>
+    
+    <view class="user-info">
+      <text class="label">当前用户名:</text>
+      <text class="value">{{currentUser.name || '无'}}</text>
+    </view>
+    
+    <view class="user-info">
+      <text class="label">当前用户头像:</text>
+      <text class="value">{{currentUser.avatar || '无'}}</text>
+    </view>
+    
+    <button class="btn primary" bindtap="onGenerateNewUser">
+      生成新用户
+    </button>
+  </view>
+
+  <view class="section">
+    <text class="section-title">挑战测试</text>
+    
+    <view class="challenge-info" wx:if="{{testChallenge}}">
+      <text class="label">挑战ID:</text>
+      <text class="value">{{testChallenge.id}}</text>
+      
+      <text class="label">挑战目标:</text>
+      <text class="value">{{testChallenge.target}}</text>
+      
+      <text class="label">创建者:</text>
+      <text class="value">{{testChallenge.creator}}</text>
+      
+      <text class="label">参与者数量:</text>
+      <text class="value">{{testChallenge.participants ? testChallenge.participants.length : 0}}</text>
+    </view>
+    
+    <button class="btn secondary" bindtap="onCreateTestChallenge">
+      创建测试挑战
+    </button>
+  </view>
+
+  <view class="section">
+    <text class="section-title">用户链测试</text>
+    
+    <view class="user-chain" wx:if="{{userChain.length > 0}}">
+      <text class="label">用户链:</text>
+      <view class="chain-list">
+        <view class="chain-item" wx:for="{{userChain}}" wx:key="index">
+          <text class="avatar">{{item.avatar}}</text>
+          <text class="name">{{item.name}}</text>
+          <text class="id">({{item.id}})</text>
+        </view>
+      </view>
+    </view>
+    
+    <button class="btn tertiary" bindtap="onViewUserChain">
+      查看用户链
+    </button>
+    
+    <button class="btn primary" bindtap="onShareTestChallenge">
+      生成分享路径
+    </button>
+  </view>
+
+  <view class="section">
+    <text class="section-title">使用说明</text>
+    <text class="instruction">1. 点击"生成新用户"创建新用户</text>
+    <text class="instruction">2. 点击"创建测试挑战"创建挑战</text>
+    <text class="instruction">3. 点击"查看用户链"查看参与者</text>
+    <text class="instruction">4. 点击"生成分享路径"获取分享链接</text>
+    <text class="instruction">5. 复制分享链接到新窗口测试用户链显示</text>
+  </view>
+</view> 

@@ -1,0 +1,179 @@
+/* pages/share/share.wxss */
+.container {
+  min-height: 100vh;
+  background: var(--primary-bg);
+  padding: 40rpx 30rpx;
+  padding-bottom: calc(120rpx + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.challenge-info {
+  background: var(--card-bg);
+  border-radius: 20rpx;
+  padding: 40rpx;
+  margin-bottom: 40rpx;
+  box-shadow: var(--shadow-light);
+  border: 1rpx solid var(--border-color);
+  position: relative;
+  overflow: hidden;
+}
+
+.challenge-info::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4rpx;
+  background: linear-gradient(90deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+}
+
+.challenge-title {
+  display: block;
+  font-size: 34rpx; /* 调整为17pt对应的大小 */
+  font-weight: bold;
+  color: var(--primary-text);
+  margin-bottom: 16rpx;
+  text-align: center;
+}
+
+.challenge-desc {
+  display: block;
+  font-size: 28rpx; /* 调整为14pt对应的大小 */
+  color: var(--secondary-text);
+  line-height: 1.6;
+  margin-bottom: 30rpx;
+  text-align: center;
+}
+
+.progress-info {
+  margin-top: 30rpx;
+}
+
+.progress-text {
+  display: block;
+  font-size: 24rpx; /* 调整为12pt对应的大小 */
+  color: var(--tertiary-text);
+  margin-bottom: 16rpx;
+  text-align: center;
+}
+
+.progress-bar {
+  height: 12rpx;
+  background: var(--surface-bg);
+  border-radius: 6rpx;
+  overflow: hidden;
+  box-shadow: inset 0 2rpx 4rpx rgba(0, 0, 0, 0.2);
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+  border-radius: 6rpx;
+  transition: width 0.3s ease;
+  box-shadow: 0 2rpx 8rpx rgba(255, 71, 87, 0.3);
+}
+
+.share-section {
+  background: var(--card-bg);
+  border-radius: 20rpx;
+  padding: 40rpx;
+  margin-bottom: 40rpx;
+  box-shadow: var(--shadow-light);
+  border: 1rpx solid var(--border-color);
+}
+
+.section-title {
+  display: block;
+  font-size: 34rpx; /* 调整为17pt对应的大小 */
+  font-weight: bold;
+  color: var(--primary-text);
+  margin-bottom: 30rpx;
+  text-align: center;
+}
+
+.share-options {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.share-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  background: var(--surface-bg);
+  border: 1rpx solid var(--border-color);
+  border-radius: 12rpx;
+  padding: 24rpx;
+  min-height: 88rpx; /* 确保符合移动端操作习惯 */
+  transition: all 0.3s ease;
+  font-size: 30rpx; /* 调整为15pt对应的大小 */
+  font-weight: 500;
+}
+
+.share-btn:active {
+  transform: scale(0.98);
+  background: var(--card-bg);
+}
+
+.share-btn.wechat {
+  background: rgba(7, 193, 96, 0.1);
+  border-color: rgba(7, 193, 96, 0.3);
+}
+
+.share-btn.moments {
+  background: rgba(25, 118, 210, 0.1);
+  border-color: rgba(25, 118, 210, 0.3);
+}
+
+.share-btn.qrcode {
+  background: rgba(255, 167, 38, 0.1);
+  border-color: rgba(255, 167, 38, 0.3);
+}
+
+.share-icon {
+  font-size: 32rpx;
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.share-text {
+  color: var(--primary-text);
+  font-weight: 500;
+}
+
+.tips-section {
+  background: var(--card-bg);
+  border-radius: 20rpx;
+  padding: 40rpx;
+  margin-bottom: 40rpx;
+  box-shadow: var(--shadow-light);
+  border: 1rpx solid var(--border-color);
+}
+
+.tips-title {
+  display: block;
+  font-size: 30rpx; /* 调整为15pt对应的大小 */
+  font-weight: bold;
+  color: var(--primary-text);
+  margin-bottom: 20rpx;
+  text-align: center;
+}
+
+.tips-text {
+  display: block;
+  font-size: 28rpx; /* 调整为14pt对应的大小 */
+  color: var(--secondary-text);
+  line-height: 1.6;
+  margin-bottom: 12rpx;
+  padding-left: 20rpx;
+}
+
+.tips-text:last-child {
+  margin-bottom: 0;
+}

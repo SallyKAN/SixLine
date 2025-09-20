@@ -1,0 +1,308 @@
+/* pages/create/create.wxss */
+.container {
+  min-height: 100vh;
+  background: var(--primary-bg);
+  padding: 40rpx 30rpx;
+  padding-bottom: calc(40rpx + env(safe-area-inset-bottom));
+}
+
+/* 页面标题 */
+.header {
+  text-align: center;
+  margin-bottom: 60rpx;
+}
+
+.title {
+  display: block;
+  font-size: 34rpx; /* 调整为17pt对应的大小 */
+  font-weight: bold;
+  color: var(--primary-text);
+  margin-bottom: 16rpx;
+}
+
+.subtitle {
+  display: block;
+  font-size: 28rpx; /* 调整为14pt对应的大小 */
+  color: var(--secondary-text);
+}
+
+/* 目标输入区域 */
+.target-section {
+  background: var(--card-bg);
+  border-radius: 16rpx;
+  padding: 40rpx;
+  margin-bottom: 40rpx;
+  border: 1rpx solid var(--border-color);
+  box-shadow: var(--shadow-light);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.input-group {
+  margin-bottom: 30rpx;
+}
+
+.label {
+  display: block;
+  font-size: 30rpx; /* 调整为15pt对应的大小 */
+  font-weight: 600;
+  color: var(--primary-text);
+  margin-bottom: 16rpx;
+}
+
+.target-input {
+  width: 100%;
+  height: 88rpx; /* 增加高度，确保符合移动端操作习惯 */
+  border: 2rpx solid var(--border-color);
+  border-radius: 8rpx;
+  padding: 0 20rpx;
+  font-size: 30rpx; /* 调整为15pt对应的大小 */
+  color: var(--primary-text);
+  background-color: var(--surface-bg);
+  box-sizing: border-box;
+}
+
+.target-input::placeholder {
+  color: var(--tertiary-text);
+}
+
+/* 热门标签 */
+.tags-section {
+  margin-bottom: 30rpx;
+}
+
+.tags-label {
+  display: block;
+  font-size: 28rpx; /* 调整为14pt对应的大小 */
+  color: var(--secondary-text);
+  margin-bottom: 16rpx;
+}
+
+.tags-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx; /* 增加间距，避免误操作 */
+}
+
+.tag-item {
+  background: var(--surface-bg);
+  border: 1rpx solid var(--border-color);
+  border-radius: 24rpx; /* 增加圆角 */
+  padding: 12rpx 20rpx; /* 增加内边距，确保热区足够大 */
+  min-height: 64rpx; /* 确保最小高度符合7mm-9mm要求 */
+  min-width: 80rpx; /* 确保最小宽度 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.tag-item.selected {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+.tag-text {
+  font-size: 28rpx; /* 调整为14pt对应的大小 */
+  color: var(--secondary-text);
+  font-weight: 500;
+}
+
+.tag-item.selected .tag-text {
+  color: #ffffff;
+}
+
+/* 难度预估 */
+.difficulty-section {
+  margin-bottom: 20rpx;
+}
+
+.difficulty-label {
+  display: block;
+  font-size: 28rpx; /* 调整为14pt对应的大小 */
+  color: var(--secondary-text);
+  margin-bottom: 16rpx;
+}
+
+.difficulty-display {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.difficulty-level {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 12rpx 16rpx; /* 增加内边距 */
+  border-radius: 12rpx;
+  font-size: 24rpx; /* 调整为12pt对应的大小 */
+  font-weight: 500;
+  min-height: 56rpx; /* 确保热区足够大 */
+}
+
+.difficulty-easy {
+  background: rgba(46, 213, 115, 0.2);
+  color: var(--success-color);
+}
+
+.difficulty-medium {
+  background: rgba(255, 165, 2, 0.2);
+  color: var(--warning-color);
+}
+
+.difficulty-hard {
+  background: rgba(255, 71, 87, 0.2);
+  color: var(--error-color);
+}
+
+.difficulty-very-hard {
+  background: rgba(128, 0, 128, 0.2);
+  color: #800080;
+}
+
+.difficulty-unknown {
+  background: rgba(128, 128, 128, 0.2);
+  color: var(--tertiary-text);
+}
+
+.difficulty-stars {
+  display: flex;
+  gap: 2rpx;
+}
+
+.star {
+  font-size: 20rpx;
+}
+
+.difficulty-desc {
+  font-size: 24rpx; /* 调整为12pt对应的大小 */
+  color: var(--secondary-text);
+  flex: 1;
+}
+
+/* 有趣提示 */
+.tips-section {
+  background: var(--card-bg);
+  border-radius: 16rpx;
+  padding: 40rpx;
+  margin-bottom: 40rpx;
+  border: 1rpx solid var(--border-color);
+  box-shadow: var(--shadow-light);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.tips-title {
+  display: block;
+  font-size: 30rpx; /* 调整为15pt对应的大小 */
+  font-weight: 600;
+  color: var(--primary-text);
+  margin-bottom: 20rpx;
+}
+
+.tips-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx; /* 增加间距 */
+}
+
+.tip-item {
+  display: block;
+  font-size: 28rpx; /* 调整为14pt对应的大小 */
+  color: var(--secondary-text);
+  line-height: 1.6; /* 增加行高，提高可读性 */
+  padding: 12rpx 0;
+  padding-left: 24rpx;
+}
+
+/* 描述输入区域 */
+.description-section {
+  background: var(--card-bg);
+  border-radius: 16rpx;
+  padding: 40rpx;
+  margin-bottom: 40rpx;
+  border: 1rpx solid var(--border-color);
+  box-shadow: var(--shadow-light);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.description-input {
+  width: 100%;
+  height: 180rpx; /* 增加高度 */
+  border: 2rpx solid var(--border-color);
+  border-radius: 8rpx;
+  padding: 20rpx;
+  font-size: 30rpx; /* 调整为15pt对应的大小 */
+  color: var(--primary-text);
+  background-color: var(--surface-bg);
+  box-sizing: border-box;
+  line-height: 1.5; /* 增加行高 */
+}
+
+.description-input::placeholder {
+  color: var(--tertiary-text);
+}
+
+/* 操作按钮 */
+.actions {
+  display: flex;
+  gap: 20rpx;
+  padding: 0 10rpx;
+  margin-bottom: env(safe-area-inset-bottom); /* 添加安全区域 */
+}
+
+.cancel-btn {
+  flex: 1;
+  background: var(--surface-bg);
+  color: var(--primary-text);
+  border: 2rpx solid var(--border-color);
+  border-radius: 8rpx;
+  height: 88rpx; /* 增加高度，符合移动端操作习惯 */
+  font-size: 30rpx; /* 调整为15pt对应的大小 */
+  font-weight: 500;
+  transition: all 0.3s ease;
+  min-width: 0;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 88rpx; /* 确保最小高度 */
+}
+
+.cancel-btn:active {
+  background: var(--card-bg);
+  transform: scale(0.98); /* 添加点击反馈 */
+}
+
+.create-btn {
+  flex: 1.2;
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 8rpx;
+  height: 88rpx; /* 增加高度，符合移动端操作习惯 */
+  font-size: 30rpx; /* 调整为15pt对应的大小 */
+  font-weight: bold;
+  box-shadow: var(--shadow-medium);
+  transition: all 0.3s ease;
+  min-width: 0;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 88rpx; /* 确保最小高度 */
+}
+
+.create-btn:active {
+  transform: translateY(2rpx) scale(0.98); /* 添加点击反馈 */
+  box-shadow: var(--shadow-heavy);
+}
+
+.create-btn[disabled] {
+  background: var(--surface-bg);
+  color: var(--disabled-text);
+  box-shadow: none;
+  transform: none;
+}

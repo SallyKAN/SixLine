@@ -1,0 +1,106 @@
+<!--pages/challenge/challenge.wxml-->
+<view class="container">
+  <!-- 主要挑战信息卡片 -->
+  <view class="main-challenge-card">
+    <!-- 顶部标题 -->
+    <view class="challenge-title">
+      <text class="title-icon">🎯</text>
+      <text class="title-text">浮络挑战</text>
+    </view>
+    
+    <!-- 邀请信息 -->
+    <view class="invitation-info">
+      <text class="invitation-text">{{inviterName}}邀请你加入</text>
+      <text class="challenge-target">"{{challenge.target}}"挑战</text>
+    </view>
+    
+    <!-- 进度信息 -->
+    <view class="progress-section">
+      <text class="progress-text">当前进度: {{progressText}}</text>
+      <view class="progress-bar">
+        <view class="progress-fill" style="width: {{progressWidth}}%"></view>
+      </view>
+      <text class="progress-detail">{{challenge.steps}}/6 步</text>
+      
+      <view class="participation-info">
+        <text class="participants-text">已有{{participantsCount}}人参与</text>
+        <text class="time-remaining">距离挑战结束还有{{timeRemaining}}</text>
+      </view>
+    </view>
+    <!-- 挑战说明 -->
+    <view class="challenge-description">
+      <text class="description-title">挑战说明：</text>
+      <text class="description-text">{{challenge.description || '寻找能够连接到目标的人，任何相关背景都可以参与'}}</text>
+    </view>
+    
+    <!-- 参与路径 -->
+    <view class="participation-path">
+      <text class="path-title">参与路径：</text>
+      <view class="path-chain">
+        <view class="path-user" wx:for="{{pathUsers}}" wx:key="index">
+          <view class="path-avatar">
+            <image wx:if="{{item.avatarUrl}}" class="user-avatar-img" src="{{item.avatarUrl}}" mode="aspectFill" />
+            <text wx:else class="avatar-text">{{item.avatar}}</text>
+          </view>
+          <text class="avatar-name">{{item.name}}</text>
+        </view>
+        <view class="path-arrow" wx:if="{{index < pathUsers.length - 1}}">→</view>
+      </view>
+    </view>
+    
+    <!-- 社交认同 -->
+    <view class="social-proof">
+      <text class="proof-text">{{inviterName}}认为你可能认识目标人群</text>
+      <text class="proof-subtitle">基于你们的关系网络分析</text>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="action-buttons">
+    <!-- 如果用户还没有参与挑战，显示参与按钮 -->
+    <block wx:if="{{!hasJoined}}">
+      <button class="action-btn primary" bindtap="onJoinChallenge">
+        <text class="btn-icon">🤝</text>
+        <text class="btn-text">参与挑战</text>
+      </button>
+      
+      <button class="action-btn secondary" bindtap="onIAmTarget">
+        <text class="btn-icon">🎯</text>
+        <text class="btn-text">我就是目标！</text>
+      </button>
+    </block>
+    
+    <!-- 如果用户已经参与挑战，显示其他按钮 -->
+    <block wx:else>
+      <button class="action-btn primary" bindtap="onIAmTarget">
+        <text class="btn-icon">🎯</text>
+        <text class="btn-text">我就是目标！</text>
+      </button>
+      
+      <button class="action-btn secondary" bindtap="onShareToFriends">
+        <text class="btn-icon">📤</text>
+        <text class="btn-text">转发给可能认识的朋友</text>
+      </button>
+    </block>
+    
+    <button class="action-btn tertiary" bindtap="onFollowChallenge">
+      <text class="btn-icon">👁️</text>
+      <text class="btn-text">关注挑战</text>
+    </button>
+  </view>
+
+  <!-- 降低门槛信息 -->
+  <view class="lower-barrier">
+    <text class="barrier-text">只需要1分钟 • 你只需要判断：我认识这类人吗？</text>
+    <text class="barrier-subtext">如果不认识，可以转发给可能认识的朋友</text>
+  </view>
+
+  <!-- 分享模态框 -->
+  <share-modal 
+    visible="{{showShareModal}}" 
+    challenge="{{challenge}}"
+    bind:close="hideShareModal"
+    bind:share="handleShare"
+    bind:setShareData="handleSetShareData">
+  </share-modal>
+</view>

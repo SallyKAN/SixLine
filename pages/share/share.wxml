@@ -1,0 +1,53 @@
+<!--pages/share/share.wxml-->
+<view class="container">
+  <view class="challenge-info">
+    <text class="challenge-title">{{challenge.target}}</text>
+    <text class="challenge-desc">{{challenge.description}}</text>
+    <view class="progress-info">
+      <text class="progress-text">当前步数: {{challenge.steps}}/6</text>
+      <view class="progress-bar">
+        <view class="progress-fill" style="width: {{progressWidth}}%"></view>
+      </view>
+    </view>
+  </view>
+
+  <view class="share-section">
+    <text class="section-title">选择分享方式</text>
+    
+    <view class="share-options">
+      <button class="share-btn wechat" bindtap="showShareModal">
+        <text class="share-icon">💬</text>
+        <text class="share-text">分享给微信好友</text>
+      </button>
+      
+      <button class="share-btn moments" bindtap="shareToMoments">
+        <text class="share-icon">👥</text>
+        <text class="share-text">分享到朋友圈</text>
+      </button>
+      
+      <button class="share-btn qrcode" bindtap="showQRCode">
+        <text class="share-icon">📱</text>
+        <text class="share-text">生成二维码</text>
+      </button>
+    </view>
+  </view>
+
+  <view class="tips-section">
+    <text class="tips-title">分享提示</text>
+    <text class="tips-text">• 选择最可能认识目标的好友进行分享</text>
+    <text class="tips-text">• 可以简单说明挑战的目的和意义</text>
+    <text class="tips-text">• 鼓励好友继续传递或直接完成挑战</text>
+  </view>
+
+  <!-- 隐藏的canvas用于生成分享图片 -->
+  <canvas type="2d" id="shareCanvas" style="position: fixed; top: -9999px; left: -9999px; width: 600px; height: 800px;"></canvas>
+
+  <!-- 分享模态框 -->
+  <share-modal 
+    visible="{{showShareModal}}" 
+    challenge="{{challenge}}"
+    bind:close="hideShareModal"
+    bind:share="handleShare"
+    bind:setShareData="handleSetShareData">
+  </share-modal>
+</view>

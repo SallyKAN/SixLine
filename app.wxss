@@ -1,0 +1,246 @@
+/**app.wxss**/
+
+/* 暗色模式主题变量 */
+page {
+  /* 主色调 - 类似小红书的暗色风格 */
+  --primary-bg: #1a1a1a;
+  --secondary-bg: #2a2a2a;
+  --card-bg: #333333;
+  --surface-bg: #404040;
+  
+  /* 文字颜色 */
+  --primary-text: #ffffff;
+  --secondary-text: #cccccc;
+  --tertiary-text: #999999;
+  --disabled-text: #666666;
+  
+  /* 边框和分割线 */
+  --border-color: #404040;
+  --divider-color: #333333;
+  
+  /* 主题色 */
+  --primary-color: #ff4757;
+  --secondary-color: #ff6b6b;
+  --accent-color: #ffa502;
+  
+  /* 状态颜色 */
+  --success-color: #2ed573;
+  --warning-color: #ffa502;
+  --error-color: #ff4757;
+  --info-color: #3742fa;
+  
+  /* 阴影 */
+  --shadow-light: 0 2rpx 8rpx rgba(0, 0, 0, 0.3);
+  --shadow-medium: 0 4rpx 16rpx rgba(0, 0, 0, 0.4);
+  --shadow-heavy: 0 8rpx 24rpx rgba(0, 0, 0, 0.5);
+  
+  /* 安全区域 */
+  --safe-area-inset-bottom: env(safe-area-inset-bottom);
+  
+  /* 全局背景色 */
+  background-color: var(--primary-bg);
+  color: var(--primary-text);
+  
+  /* 微信小程序设计指南字体规范 */
+  font-size: 28rpx; /* 14pt */
+  line-height: 1.5;
+}
+
+.container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 200rpx 0;
+  box-sizing: border-box;
+  background-color: var(--primary-bg);
+} 
+
+/* 全局tabBar样式优化 */
+.tab-bar {
+  background-color: var(--secondary-bg);
+  border-top: 1rpx solid var(--border-color);
+  padding-bottom: var(--safe-area-inset-bottom);
+  box-shadow: var(--shadow-medium);
+}
+
+/* 优化tabBar文字样式 */
+.tab-bar-item {
+  font-size: 28rpx !important; /* 14pt */
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 120rpx;
+  color: var(--secondary-text);
+}
+
+/* 选中状态样式 */
+.tab-bar-item.selected {
+  font-weight: 600;
+  color: var(--primary-color) !important;
+}
+
+/* 未选中状态样式 */
+.tab-bar-item.unselected {
+  color: var(--tertiary-text) !important;
+}
+
+/* 通用卡片样式 */
+.card {
+  background-color: var(--card-bg);
+  border-radius: 16rpx;
+  box-shadow: var(--shadow-light);
+  border: 1rpx solid var(--border-color);
+}
+
+/* 通用按钮样式 - 符合微信设计指南 */
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: 8rpx;
+  box-shadow: var(--shadow-medium);
+  transition: all 0.3s ease;
+  font-size: 30rpx; /* 15pt */
+  font-weight: 500;
+  min-height: 88rpx; /* 确保符合移动端操作习惯 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-primary:active {
+  transform: translateY(2rpx) scale(0.98);
+  box-shadow: var(--shadow-heavy);
+}
+
+.btn-secondary {
+  background-color: var(--surface-bg);
+  color: var(--primary-text);
+  border: 1rpx solid var(--border-color);
+  border-radius: 8rpx;
+  transition: all 0.3s ease;
+  font-size: 30rpx; /* 15pt */
+  font-weight: 500;
+  min-height: 88rpx; /* 确保符合移动端操作习惯 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-secondary:active {
+  transform: scale(0.98);
+  background-color: var(--card-bg);
+}
+
+/* 通用输入框样式 - 符合微信设计指南 */
+.input-field {
+  background-color: var(--surface-bg);
+  border: 1rpx solid var(--border-color);
+  border-radius: 8rpx;
+  color: var(--primary-text);
+  padding: 20rpx;
+  font-size: 30rpx; /* 15pt */
+  min-height: 88rpx; /* 确保符合移动端操作习惯 */
+  box-sizing: border-box;
+}
+
+.input-field::placeholder {
+  color: var(--tertiary-text);
+}
+
+/* 通用文本样式 - 符合微信设计指南 */
+.text-primary {
+  color: var(--primary-text);
+  font-size: 30rpx; /* 15pt */
+}
+
+.text-secondary {
+  color: var(--secondary-text);
+  font-size: 28rpx; /* 14pt */
+}
+
+.text-tertiary {
+  color: var(--tertiary-text);
+  font-size: 24rpx; /* 12pt */
+}
+
+.text-disabled {
+  color: var(--disabled-text);
+  font-size: 24rpx; /* 12pt */
+}
+
+/* 标题文本样式 */
+.text-title {
+  font-size: 34rpx; /* 17pt */
+  font-weight: bold;
+  color: var(--primary-text);
+}
+
+.text-subtitle {
+  font-size: 28rpx; /* 14pt */
+  color: var(--secondary-text);
+}
+
+/* 标签样式 - 符合热区要求 */
+.tag {
+  background: var(--surface-bg);
+  border: 1rpx solid var(--border-color);
+  border-radius: 24rpx;
+  padding: 12rpx 20rpx;
+  font-size: 28rpx; /* 14pt */
+  color: var(--secondary-text);
+  min-height: 64rpx; /* 确保热区足够大 */
+  min-width: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.tag:active {
+  transform: scale(0.95);
+}
+
+/* 模态框样式优化 */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.3s ease;
+}
+
+.modal.show {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal-content {
+  background: var(--card-bg);
+  border-radius: 16rpx;
+  padding: 40rpx;
+  margin: 40rpx;
+  max-width: 600rpx;
+  width: 100%;
+  box-sizing: border-box;
+  transform: scale(0.9);
+  transition: transform 0.3s ease;
+}
+
+.modal.show .modal-content {
+  transform: scale(1);
+} 

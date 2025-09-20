@@ -1,0 +1,8 @@
+{
+  "usingComponents": {
+    "tab-bar": "/components/tab-bar/tab-bar"
+  },
+  "navigationBarTitleText": "浮络",
+  "enablePullDownRefresh": true,
+  "backgroundColor": "#667eea"
+}

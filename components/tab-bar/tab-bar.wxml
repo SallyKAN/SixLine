@@ -1,0 +1,24 @@
+<!--components/tab-bar/tab-bar.wxml-->
+<view class="custom-tab-bar">
+  <view class="tab-bar-item {{selected === 0 ? 'selected' : 'unselected'}}" 
+        bindtap="switchTab" 
+        data-index="0" 
+        data-path="/pages/index/index">
+    <text class="tab-icon">🏠</text>
+    <text class="tab-text">首页</text>
+  </view>
+  <view class="tab-bar-item {{selected === 1 ? 'selected' : 'unselected'}}" 
+        bindtap="switchTab" 
+        data-index="1" 
+        data-path="/pages/challenges/challenges">
+    <text class="tab-icon">🎯</text>
+    <text class="tab-text">我的挑战</text>
+  </view>
+  <view class="tab-bar-item {{selected === 2 ? 'selected' : 'unselected'}}" 
+        bindtap="switchTab" 
+        data-index="2" 
+        data-path="/pages/profile/profile">
+    <text class="tab-icon">👤</text>
+    <text class="tab-text">个人中心</text>
+  </view>
+</view> 

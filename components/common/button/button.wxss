@@ -1,0 +1,69 @@
+.custom-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8rpx;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+/* 尺寸样式 */
+.small {
+  padding: 12rpx 24rpx;
+  font-size: 24rpx;
+  min-height: 60rpx;
+}
+
+.normal {
+  padding: 16rpx 32rpx;
+  font-size: 28rpx;
+  min-height: 80rpx;
+}
+
+.large {
+  padding: 20rpx 40rpx;
+  font-size: 32rpx;
+  min-height: 100rpx;
+}
+
+/* 类型样式 */
+.primary {
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+  color: #ffffff;
+  box-shadow: var(--shadow-light);
+}
+
+.primary:active {
+  transform: translateY(2rpx);
+  box-shadow: var(--shadow-medium);
+}
+
+.secondary {
+  background-color: var(--surface-bg);
+  color: var(--primary-text);
+  border: 2rpx solid var(--border-color);
+}
+
+.secondary:active {
+  background-color: var(--card-bg);
+}
+
+.danger {
+  background-color: var(--error-color);
+  color: #ffffff;
+  box-shadow: var(--shadow-light);
+}
+
+.danger:active {
+  transform: translateY(2rpx);
+  box-shadow: var(--shadow-medium);
+}
+
+/* 禁用状态 */
+.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+  background-color: var(--surface-bg) !important;
+  color: var(--disabled-text) !important;
+  box-shadow: none !important;
+} 

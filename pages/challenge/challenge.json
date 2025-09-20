@@ -1,0 +1,12 @@
+{
+  "navigationBarTitleText": "浮络挑战",
+  "navigationBarTextStyle": "white",
+  "navigationBarBackgroundColor": "#1a1a1a",
+  "backgroundColor": "#1a1a1a",
+  "backgroundTextStyle": "light",
+  "enablePullDownRefresh": false,
+  "onReachBottomDistance": 50,
+  "usingComponents": {
+    "share-modal": "/components/common/share-modal/share-modal"
+  }
+}

@@ -1,0 +1,127 @@
+<!--index.wxml-->
+<view class="index-container">
+  <!-- 用户授权模态框 -->
+  <view class="user-auth-modal" wx:if="{{showAuthModal}}">
+    <view class="modal-mask"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <text class="modal-title">完善个人信息</text>
+        <text class="modal-subtitle">请填写您的头像和昵称</text>
+      </view>
+      <view class="modal-body">
+        <view class="avatar-section">
+          <button class="avatar-wrapper" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">
+            <image class="user-avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill" wx:if="{{userInfo.avatarUrl}}"></image>
+            <view class="default-avatar" wx:if="{{!userInfo.avatarUrl}}">👤</view>
+            <view class="avatar-mask">
+              <text class="avatar-text">{{userInfo.avatarUrl ? '更换头像' : '选择头像'}}</text>
+            </view>
+          </button>
+        </view>
+        <view class="nickname-section">
+          <input class="nickname-input" 
+                 type="nickname" 
+                 placeholder="请输入昵称" 
+                 value="{{userInfo.nickName || ''}}"
+                 bindinput="onNicknameInput"
+                 bindblur="onNicknameBlur" />
+        </view>
+      </view>
+      <view class="modal-actions">
+        <button class="skip-btn" bindtap="skipAuth">暂不设置</button>
+        <button class="confirm-btn" 
+                bindtap="confirmAuth" 
+                disabled="{{!canConfirmAuth}}">
+          完成设置
+        </button>
+      </view>
+    </view>
+  </view>
+  <!-- 分享邀请横幅 -->
+  <view class="share-invitation-banner" wx:if="{{showSharedChallenge}}">
+    <view class="invitation-content">
+      <view class="invitation-icon">🎯</view>
+      <view class="invitation-text">
+        <text class="inviter-name">{{inviterName}}</text>
+        <text class="invitation-desc">邀请你参与挑战</text>
+      </view>
+      <view class="challenge-target">
+        <text class="target-text">{{sharedChallenge.target}}</text>
+      </view>
+    </view>
+    <view class="invitation-actions">
+      <button class="decline-btn" bindtap="declineInvitation">稍后再说</button>
+      <button class="accept-btn" bindtap="acceptInvitation">参与挑战</button>
+    </view>
+  </view>
+
+
+  <!-- 顶部标题区域 -->
+  <view class="header-section">
+    <text class="main-title">用社交GPS, 直达你想认识的人</text>
+  </view>
+
+  <!-- 搜索和查路径区域 -->
+  <view class="search-section">
+    <view class="search-container">
+      <view class="search-input-wrapper">
+        <view class="location-icon">📍</view>
+        <input class="search-input" 
+               placeholder="试试: NASA 工程师 / 上海游戏制作人" 
+               value="{{searchTarget}}" 
+               bindinput="onSearchInput" />
+      </view>
+      <button class="search-btn" 
+              bindtap="createChallenge" 
+              disabled="{{!searchTarget}}"
+              wx:if="{{searchTarget}}">
+        创建新挑战
+      </button>
+    </view>
+  </view>
+
+  <!-- 示例标签区域 -->
+  <view class="examples-section">
+    <view class="example-tags">
+      <view class="example-tag" bindtap="selectExample" data-target="清华医学院校友">
+        示例: 清华医学院校友
+      </view>
+      <view class="example-tag" bindtap="selectExample" data-target="云计算架构师">
+        示例: 云计算架构师
+      </view>
+      <view class="example-tag principle-tag" bindtap="showPrinciple">
+        了解原理
+      </view>
+    </view>
+  </view>
+
+  <!-- 热门挑战区域 -->
+  <view class="hot-challenges-section">
+    <view class="section-header">
+      <text class="section-title">热门挑战</text>
+      <view class="refresh-icon" bindtap="refreshHotChallenges">
+        <text class="refresh-symbol">↻</text>
+      </view>
+    </view>
+    
+    <view class="challenges-list">
+      <view class="challenge-card" 
+            wx:for="{{hotChallenges}}" 
+            wx:key="id" 
+            bindtap="selectChallenge" 
+            data-challenge="{{item}}">
+        <view class="card-header">
+          <view class="challenge-tag">{{item.tag}}</view>
+          <text class="challenge-title">{{item.title}}</text>
+        </view>
+        <text class="challenge-desc">{{item.description}}</text>
+        <view class="card-footer">
+          <button class="action-btn">{{item.actionText}}</button>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 自定义tabBar -->
+<tab-bar selected="{{0}}"></tab-bar>

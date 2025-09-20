@@ -1,0 +1,5 @@
+{
+  "usingComponents": {
+    "share-modal": "/components/common/share-modal/share-modal"
+  }
+}

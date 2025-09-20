@@ -1,0 +1,75 @@
+<!--pages/challenges/challenges.wxml-->
+<view class="container">
+  <!-- 顶部栏 -->
+  <view class="header">
+    <text class="header-title">我的挑战</text>
+    <text class="header-subtitle">共 {{challenges.length}} 个挑战</text>
+  </view>
+
+  <!-- 筛选标签 -->
+  <view class="filter-section">
+    <view class="filter-tabs">
+      <view class="filter-tab {{currentFilter === 'all' ? 'active' : ''}}" 
+            bindtap="switchFilter" data-filter="all">
+        <text class="tab-text">全部</text>
+        <text class="tab-count">{{allCount}}</text>
+      </view>
+      <view class="filter-tab {{currentFilter === 'ongoing' ? 'active' : ''}}" 
+            bindtap="switchFilter" data-filter="ongoing">
+        <text class="tab-text">进行中</text>
+        <text class="tab-count">{{ongoingCount}}</text>
+      </view>
+      <view class="filter-tab {{currentFilter === 'completed' ? 'active' : ''}}" 
+            bindtap="switchFilter" data-filter="completed">
+        <text class="tab-text">已完成</text>
+        <text class="tab-count">{{completedCount}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 挑战列表 -->
+  <view class="challenges-list">
+    <view class="challenge-item" wx:for="{{filteredChallenges}}" wx:key="id" bindtap="viewChallenge" data-id="{{item.id}}">
+      <view class="challenge-header">
+        <text class="challenge-title">{{item.target}}</text>
+        <text class="challenge-status {{item.status}}">{{item.statusText}}</text>
+      </view>
+      
+      <view class="challenge-info">
+        <view class="info-row">
+          <text class="info-label">当前步数:</text>
+          <text class="info-value">{{item.steps}}/6</text>
+        </view>
+        <view class="info-row">
+          <text class="info-label">创建时间:</text>
+          <text class="info-value">{{item.createTime}}</text>
+        </view>
+        <view class="info-row" wx:if="{{item.status === 'completed'}}">
+          <text class="info-label">最终度数:</text>
+          <text class="info-value">{{item.finalDegree}}</text>
+        </view>
+      </view>
+      
+      <view class="challenge-actions">
+        <button class="continue-btn" wx:if="{{item.status === 'ongoing'}}" bindtap="continueChallenge" data-id="{{item.id}}">
+          继续传递
+        </button>
+        <button class="share-btn" wx:if="{{item.status === 'ongoing'}}" bindtap="shareChallenge" data-id="{{item.id}}">
+          分享
+        </button>
+        <text class="final-degree" wx:if="{{item.status === 'completed'}}">
+          最终度数: {{item.finalDegree}}
+        </text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{filteredChallenges.length === 0}}">
+    <text class="empty-text">暂无{{filterText}}的挑战</text>
+    <text class="empty-subtext">点击首页按钮开始你的第一个连接挑战</text>
+  </view>
+</view>
+
+<!-- 自定义tabBar -->
+<tab-bar selected="{{1}}"></tab-bar> 

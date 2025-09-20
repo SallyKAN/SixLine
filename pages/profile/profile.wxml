@@ -1,0 +1,145 @@
+<!--pages/profile/profile.wxml-->
+<view class="profile-container">
+  <!-- 授权模态框 -->
+  <view class="auth-modal" wx:if="{{showAuthModal}}">
+    <view class="modal-mask"></view>
+    <view class="modal-content">
+      <view class="modal-header">
+        <text class="modal-title">欢迎使用浮络</text>
+        <text class="modal-subtitle">需要获取您的头像和昵称</text>
+      </view>
+      <view class="modal-body">
+        <view class="avatar-section">
+          <button class="avatar-wrapper" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">
+            <image class="user-avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill" wx:if="{{userInfo.avatarUrl}}"></image>
+            <view class="default-avatar" wx:if="{{!userInfo.avatarUrl}}">👤</view>
+            <view class="avatar-mask">
+              <text class="avatar-text">{{userInfo.avatarUrl ? '更换头像' : '选择头像'}}</text>
+            </view>
+          </button>
+        </view>
+        <view class="nickname-section">
+          <input class="nickname-input" 
+                 type="nickname" 
+                 placeholder="请输入昵称" 
+                 value="{{userInfo.nickName || ''}}"
+                 bindinput="onNicknameInput"
+                 bindblur="onNicknameBlur" />
+        </view>
+      </view>
+      <view class="modal-actions">
+        <button class="cancel-btn" bindtap="hideAuthModal">稍后再说</button>
+        <button class="auth-btn" 
+                bindtap="confirmAuth" 
+                loading="{{isAuthorizing}}"
+                disabled="{{isAuthorizing || !canConfirmAuth}}">
+          {{isAuthorizing ? '设置中...' : '完成设置'}}
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 用户信息区域 -->
+  <view class="user-section">
+    <view class="user-info" wx:if="{{hasUserInfo}}">
+      <image class="user-avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill"></image>
+      <view class="user-details">
+        <text class="user-name">{{userInfo.nickName}}</text>
+        <text class="user-id">ID: {{userInfo.id}}</text>
+      </view>
+      <button class="reauth-btn" bindtap="reauthorize" wx:if="{{!userInfo.avatarUrl}}">
+        重新授权
+      </button>
+    </view>
+    
+    <!-- 未授权状态 -->
+    <view class="no-auth-info" wx:if="{{!hasUserInfo}}">
+      <view class="no-auth-avatar">👤</view>
+      <view class="no-auth-details">
+        <text class="no-auth-name">未授权用户</text>
+        <text class="no-auth-desc">点击授权获取完整体验</text>
+      </view>
+      <button class="auth-btn-small" bindtap="showAuthModal">立即授权</button>
+    </view>
+  </view>
+
+  <!-- 统计数据区域 -->
+  <view class="stats-section">
+    <text class="section-title">我的数据</text>
+    <view class="stats-grid">
+      <view class="stat-item">
+        <text class="stat-number">{{challengeStats.totalChallenges}}</text>
+        <text class="stat-label">发起挑战</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-number">{{challengeStats.completedChallenges}}</text>
+        <text class="stat-label">完成挑战</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-number">{{challengeStats.connectionValue}}</text>
+        <text class="stat-label">人脉值</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-number">{{challengeStats.successRate}}%</text>
+        <text class="stat-label">成功率</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 功能菜单区域 -->
+  <view class="menu-section">
+    <text class="section-title">功能菜单</text>
+    <view class="menu-list">
+      <view class="menu-item" bindtap="viewMyChallenges">
+        <view class="menu-icon">🎯</view>
+        <view class="menu-content">
+          <text class="menu-title">我的挑战</text>
+          <text class="menu-desc">查看所有挑战记录</text>
+        </view>
+        <text class="menu-arrow">→</text>
+      </view>
+      
+      <view class="menu-item" bindtap="createNewChallenge">
+        <view class="menu-icon">➕</view>
+        <view class="menu-content">
+          <text class="menu-title">发起挑战</text>
+          <text class="menu-desc">创建新的连接挑战</text>
+        </view>
+        <text class="menu-arrow">→</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 成就徽章区域 -->
+  <view class="achievements-section" wx:if="{{hasUserInfo}}">
+    <text class="section-title">成就徽章</text>
+    <view class="badges-grid">
+      <view class="badge-item {{challengeStats.totalChallenges >= 1 ? 'achieved' : 'locked'}}">
+        <text class="badge-icon">🏃</text>
+        <text class="badge-name">初来乍到</text>
+        <text class="badge-desc">发起首个挑战</text>
+      </view>
+      
+      <view class="badge-item {{challengeStats.completedChallenges >= 1 ? 'achieved' : 'locked'}}">
+        <text class="badge-icon">🎉</text>
+        <text class="badge-name">连接达人</text>
+        <text class="badge-desc">完成首个挑战</text>
+      </view>
+      
+      <view class="badge-item {{challengeStats.connectionValue >= 10 ? 'achieved' : 'locked'}}">
+        <text class="badge-icon">🌟</text>
+        <text class="badge-name">人脉王者</text>
+        <text class="badge-desc">人脉值达到10</text>
+      </view>
+      
+      <view class="badge-item {{challengeStats.successRate >= 50 ? 'achieved' : 'locked'}}">
+        <text class="badge-icon">🏆</text>
+        <text class="badge-name">成功专家</text>
+        <text class="badge-desc">成功率超过50%</text>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 自定义tabBar -->
+<tab-bar selected="{{2}}"></tab-bar>
