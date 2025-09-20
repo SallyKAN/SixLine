@@ -15,11 +15,6 @@
     "navigationBarBackgroundColor": "#1a1a1a",
     "backgroundColor": "#1a1a1a"
   },
-  "permission": {
-    "scope.userInfo": {
-      "desc": "用于完善用户资料"
-    }
-  },
   "tabBar": {
     "custom": true,
     "list": [

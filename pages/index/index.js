@@ -207,28 +207,6 @@ Page({
     });
   },
 
-  /**
-   * 获取用户信息
-   */
-  getUserProfile() {
-    wx.getUserProfile({
-      desc: '用于完善用户资料',
-      success: (res) => {
-        const userInfo = res.userInfo;
-        this.setData({
-          hasUserInfo: true
-        });
-        storage.set('userInfo', userInfo, true);
-      },
-      fail: (err) => {
-        console.error('获取用户信息失败:', err);
-        wx.showToast({
-          title: '获取用户信息失败',
-          icon: 'none'
-        });
-      }
-    });
-  },
 
   /**
    * 分享小程序

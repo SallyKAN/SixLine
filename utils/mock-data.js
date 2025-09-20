@@ -32,9 +32,9 @@ export function initMockData() {
       path: ['销售(上海)', '留学生(纽约)'],
       currentHolder: 'USER003',
       participants: [
-        { id: 'USER001', name: '发起人', avatar: '👤', joinTime: new Date('2024-01-15 10:30:00').getTime() },
-        { id: 'USER002', name: '李四', avatar: '👥', joinTime: new Date('2024-01-15 11:00:00').getTime() },
-        { id: 'USER003', name: '王五', avatar: '👤', joinTime: new Date('2024-01-15 12:00:00').getTime() }
+        { id: 'USER001', name: '发起人', nickName: '发起人', avatar: '👤', joinTime: new Date('2024-01-15 10:30:00').getTime() },
+        { id: 'USER002', name: '李四', nickName: '李四', avatar: '👥', joinTime: new Date('2024-01-15 11:00:00').getTime() },
+        { id: 'USER003', name: '王五', nickName: '王五', avatar: '👤', joinTime: new Date('2024-01-15 12:00:00').getTime() }
       ]
     },
     {
@@ -57,9 +57,9 @@ export function initMockData() {
       finalDegree: 3,
       completedTime: new Date('2024-01-12 16:45:00').getTime(),
       participants: [
-        { id: 'USER001', name: '发起人', avatar: '👤', joinTime: new Date('2024-01-10 14:20:00').getTime() },
-        { id: 'USER004', name: '张三', avatar: '👥', joinTime: new Date('2024-01-10 15:00:00').getTime() },
-        { id: 'USER005', name: '清华大学学生', avatar: '🎓', joinTime: new Date('2024-01-12 16:45:00').getTime() }
+        { id: 'USER001', name: '发起人', nickName: '发起人', avatar: '👤', joinTime: new Date('2024-01-10 14:20:00').getTime() },
+        { id: 'USER004', name: '张三', nickName: '张三', avatar: '👥', joinTime: new Date('2024-01-10 15:00:00').getTime() },
+        { id: 'USER005', name: '清华大学学生', nickName: '清华大学学生', avatar: '🎓', joinTime: new Date('2024-01-12 16:45:00').getTime() }
       ]
     },
     {
@@ -81,11 +81,11 @@ export function initMockData() {
       path: ['程序员(深圳)', '投资人(杭州)', '创业者(杭州)', '阿里员工(杭州)', '阿里高管(杭州)'],
       failedReason: '超过6步限制',
       participants: [
-        { id: 'USER001', name: '发起人', avatar: '👤', joinTime: new Date('2024-01-08 09:15:00').getTime() },
-        { id: 'USER006', name: '投资人', avatar: '💰', joinTime: new Date('2024-01-08 10:00:00').getTime() },
-        { id: 'USER007', name: '创业者', avatar: '🚀', joinTime: new Date('2024-01-08 11:00:00').getTime() },
-        { id: 'USER008', name: '阿里员工', avatar: '👔', joinTime: new Date('2024-01-08 12:00:00').getTime() },
-        { id: 'USER009', name: '阿里高管', avatar: '👑', joinTime: new Date('2024-01-08 13:00:00').getTime() }
+        { id: 'USER001', name: '发起人', nickName: '发起人', avatar: '👤', joinTime: new Date('2024-01-08 09:15:00').getTime() },
+        { id: 'USER006', name: '投资人', nickName: '投资人', avatar: '💰', joinTime: new Date('2024-01-08 10:00:00').getTime() },
+        { id: 'USER007', name: '创业者', nickName: '创业者', avatar: '🚀', joinTime: new Date('2024-01-08 11:00:00').getTime() },
+        { id: 'USER008', name: '阿里员工', nickName: '阿里员工', avatar: '👔', joinTime: new Date('2024-01-08 12:00:00').getTime() },
+        { id: 'USER009', name: '阿里高管', nickName: '阿里高管', avatar: '👑', joinTime: new Date('2024-01-08 13:00:00').getTime() }
       ]
     }
   ];
@@ -97,11 +97,40 @@ export function initMockData() {
 }
 
 /**
+ * 修复现有挑战数据格式（不删除用户创建的挑战）
+ */
+export function fixChallengeDataFormat() {
+  const challenges = storage.get('challenges', true) || [];
+  
+  // 修复每个挑战的参与者数据格式
+  const fixedChallenges = challenges.map(challenge => {
+    if (challenge.participants) {
+      challenge.participants = challenge.participants.map(participant => {
+        // 确保每个参与者都有 nickName 字段
+        if (!participant.nickName && participant.name) {
+          participant.nickName = participant.name;
+        }
+        return participant;
+      });
+    }
+    return challenge;
+  });
+  
+  // 保存修复后的数据
+  storage.set('challenges', fixedChallenges, true);
+}
+
+/**
  * 创建新挑战
  */
 export function createNewChallenge(target, description, tags, difficulty) {
+  console.log('开始创建新挑战:', { target, description, tags, difficulty });
+  
   const challenges = storage.get('challenges', true) || [];
   const currentUser = storage.get('userInfo', true);
+  
+  console.log('创建前的挑战数量:', challenges.length);
+  console.log('当前用户:', currentUser);
   
   const newChallenge = {
     id: 'challenge_' + Date.now(),
@@ -119,15 +148,22 @@ export function createNewChallenge(target, description, tags, difficulty) {
     participants: [
       {
         id: currentUser ? currentUser.id : 'USER001',
-        name: currentUser ? currentUser.name : '发起人',
+        name: currentUser ? (currentUser.nickName || currentUser.name) : '发起人',
+        nickName: currentUser ? (currentUser.nickName || currentUser.name) : '发起人',
         avatar: currentUser ? currentUser.avatar : '👤',
+        avatarUrl: currentUser ? currentUser.avatarUrl : null,
         joinTime: Date.now()
       }
     ]
   };
 
+  console.log('新创建的挑战:', newChallenge);
+  
   challenges.unshift(newChallenge);
   storage.set('challenges', challenges, true);
+  
+  console.log('保存后的挑战数量:', challenges.length);
+  console.log('保存后的挑战IDs:', challenges.map(c => c.id));
   
   return newChallenge;
 }
@@ -153,7 +189,8 @@ export function addChallengeParticipant(challengeId, userInfo) {
       id: userInfo.id,
       name: userInfo.nickName || userInfo.name || '用户',
       nickName: userInfo.nickName, // 保存微信昵称
-      avatar: userInfo.avatarUrl || userInfo.avatar || '👤',
+      avatar: userInfo.avatar || '👤', // emoji头像作为备选
+      avatarUrl: userInfo.avatarUrl, // 保存真实头像URL
       joinTime: Date.now()
     });
     
@@ -188,11 +225,24 @@ export function getChallengeUserChain(challengeId) {
   const challenge = challenges.find(c => c.id === challengeId);
   
   if (challenge && challenge.participants) {
-    return challenge.participants.map(participant => ({
+    // 确保发起人始终在第一位
+    const participants = [...challenge.participants];
+    const creatorId = challenge.creator;
+    
+    // 找到发起人
+    const creatorIndex = participants.findIndex(p => p.id === creatorId);
+    if (creatorIndex > 0) {
+      // 如果发起人不在第一位，将其移到第一位
+      const creator = participants.splice(creatorIndex, 1)[0];
+      participants.unshift(creator);
+    }
+    
+    return participants.map(participant => ({
       avatar: participant.avatar || '👤', // 保留emoji作为备选
-      avatarUrl: participant.avatarUrl, // 添加真实头像URL
+      avatarUrl: participant.avatarUrl, // 真实头像URL
       name: participant.nickName || participant.name || '用户',
-      id: participant.id
+      id: participant.id,
+      isCreator: participant.id === creatorId // 标记是否为发起人
     }));
   }
   

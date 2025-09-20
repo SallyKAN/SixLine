@@ -10,8 +10,26 @@
       </view>
       <view class="modal-body">
         <view class="avatar-section">
-          <button class="avatar-wrapper" open-type="chooseAvatar" bind:chooseavatar="onChooseAvatar">
-            <image class="user-avatar" src="{{userInfo.avatarUrl}}" mode="aspectFill" wx:if="{{userInfo.avatarUrl}}"></image>
+          <!-- 开发环境：使用普通按钮，避免原生API -->
+          <button wx:if="{{isDevEnvironment}}" class="avatar-wrapper" bindtap="onChooseAvatar">
+            <image class="user-avatar" 
+                   src="{{userInfo.avatarUrl}}" 
+                   mode="aspectFill" 
+                   wx:if="{{userInfo.avatarUrl}}"
+                   binderror="onAvatarLoadError"></image>
+            <view class="default-avatar" wx:if="{{!userInfo.avatarUrl}}">👤</view>
+            <view class="avatar-mask">
+              <text class="avatar-text">设置开发环境头像</text>
+            </view>
+          </button>
+          
+          <!-- 生产环境：使用原生头像选择API -->
+          <button wx:else class="avatar-wrapper" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+            <image class="user-avatar" 
+                   src="{{userInfo.avatarUrl}}" 
+                   mode="aspectFill" 
+                   wx:if="{{userInfo.avatarUrl}}"
+                   binderror="onAvatarLoadError"></image>
             <view class="default-avatar" wx:if="{{!userInfo.avatarUrl}}">👤</view>
             <view class="avatar-mask">
               <text class="avatar-text">{{userInfo.avatarUrl ? '更换头像' : '选择头像'}}</text>

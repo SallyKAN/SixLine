@@ -10,7 +10,7 @@ export function getCurrentUser() {
   return storage.get('userInfo', true);
 }
 
-/**
+/**P
  * 设置当前用户信息
  */
 export function setCurrentUser(userInfo) {
@@ -67,7 +67,7 @@ export function getUserDisplayName(userId) {
 }
 
 /**
- * 获取用户头像
+ * 获取用户头像（返回头像URL或emoji）
  */
 export function getUserAvatar(userId) {
   if (!userId || userId === '我') {
@@ -76,7 +76,8 @@ export function getUserAvatar(userId) {
   
   const currentUser = getCurrentUser();
   if (currentUser && currentUser.id === userId) {
-    return currentUser.avatar;
+    // 优先返回头像URL，如果没有则返回emoji头像
+    return currentUser.avatarUrl || currentUser.avatar || '👤';
   }
   
   // 从挑战参与者中查找用户
@@ -85,12 +86,46 @@ export function getUserAvatar(userId) {
     if (challenge.participants) {
       const participant = challenge.participants.find(p => p.id === userId);
       if (participant) {
-        return participant.avatar;
+        // 优先返回头像URL，如果没有则返回emoji头像
+        return participant.avatarUrl || participant.avatar || '👤';
       }
     }
   }
   
   return '👤'; // 默认头像
+}
+
+/**
+ * 获取用户完整头像信息
+ */
+export function getUserAvatarInfo(userId) {
+  if (!userId || userId === '我') {
+    return { avatar: '👤', avatarUrl: null };
+  }
+  
+  const currentUser = getCurrentUser();
+  if (currentUser && currentUser.id === userId) {
+    return {
+      avatar: currentUser.avatar || '👤',
+      avatarUrl: currentUser.avatarUrl
+    };
+  }
+  
+  // 从挑战参与者中查找用户
+  const challenges = storage.get('challenges', true) || [];
+  for (const challenge of challenges) {
+    if (challenge.participants) {
+      const participant = challenge.participants.find(p => p.id === userId);
+      if (participant) {
+        return {
+          avatar: participant.avatar || '👤',
+          avatarUrl: participant.avatarUrl
+        };
+      }
+    }
+  }
+  
+  return { avatar: '👤', avatarUrl: null }; // 默认头像
 }
 
 /**
