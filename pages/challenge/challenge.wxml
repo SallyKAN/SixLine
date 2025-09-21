@@ -39,10 +39,26 @@
       <view class="path-chain">
         <view class="path-user" wx:for="{{pathUsers}}" wx:key="index">
           <view class="path-avatar">
-            <image wx:if="{{item.avatarUrl}}" class="user-avatar-img" src="{{item.avatarUrl}}" mode="aspectFill" />
+            <image wx:if="{{item.avatarUrl}}" 
+                   class="user-avatar-img" 
+                   src="{{item.avatarUrl}}" 
+                   mode="aspectFill"
+                   binderror="onAvatarLoadError"
+                   bindload="onAvatarLoadSuccess"
+                   data-index="{{index}}" />
             <text wx:else class="avatar-text">{{item.avatar}}</text>
           </view>
           <text class="avatar-name">{{item.name}}</text>
+          <!-- 连接按钮（仅对已完成的挑战显示，且不是自己） -->
+          <view wx:if="{{challenge.status === 'completed' && item.id !== currentUserId}}" 
+                class="connect-btn-wrapper">
+            <button class="connect-btn" 
+                    bindtap="onRequestConnection"
+                    data-user-id="{{item.id}}"
+                    data-nick-name="{{item.name}}">
+              🤝 连接
+            </button>
+          </view>
         </view>
         <view class="path-arrow" wx:if="{{index < pathUsers.length - 1}}">→</view>
       </view>
@@ -72,15 +88,31 @@
     
     <!-- 如果用户已经参与挑战，显示其他按钮 -->
     <block wx:else>
-      <button class="action-btn primary" bindtap="onIAmTarget">
-        <text class="btn-icon">🎯</text>
-        <text class="btn-text">我就是目标！</text>
-      </button>
+      <!-- 如果是挑战创建者，显示验证审核按钮 -->
+      <block wx:if="{{isChallengeCreator}}">
+        <button class="action-btn primary" bindtap="navigateToVerificationReview">
+          <text class="btn-icon">🔍</text>
+          <text class="btn-text">查看身份验证请求</text>
+        </button>
+        
+        <button class="action-btn secondary" bindtap="onShareToFriends">
+          <text class="btn-icon">📤</text>
+          <text class="btn-text">转发给可能认识的朋友</text>
+        </button>
+      </block>
       
-      <button class="action-btn secondary" bindtap="onShareToFriends">
-        <text class="btn-icon">📤</text>
-        <text class="btn-text">转发给可能认识的朋友</text>
-      </button>
+      <!-- 如果不是创建者，显示普通按钮 -->
+      <block wx:else>
+        <button class="action-btn primary" bindtap="onIAmTarget">
+          <text class="btn-icon">🎯</text>
+          <text class="btn-text">我就是目标！</text>
+        </button>
+        
+        <button class="action-btn secondary" bindtap="onShareToFriends">
+          <text class="btn-icon">📤</text>
+          <text class="btn-text">转发给可能认识的朋友</text>
+        </button>
+      </block>
     </block>
     
     <button class="action-btn tertiary" bindtap="onFollowChallenge">

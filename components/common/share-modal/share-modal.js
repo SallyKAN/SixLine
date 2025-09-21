@@ -103,7 +103,7 @@ Component({
       this.triggerEvent('setShareData', {
         shareData: {
           title: `我正在挑战连接${this.data.challenge.target}，快来帮我一起完成挑战！`,
-          path: `/pages/challenge/challenge?id=${this.data.challenge.id}&inviter=${inviterId}`
+          path: `/pages/challenge/challenge?id=${this.data.challenge.challengeId || this.data.challenge.id}&inviter=${inviterId}`
         }
       });
       

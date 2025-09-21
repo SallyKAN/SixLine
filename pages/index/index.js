@@ -12,7 +12,7 @@ Page({
         id: 'challenge_001',
         tag: '≤3度',
         title: '连接 NASA 工程师',
-        description: '探索太空相关岗位与项目门道, 获取第一手资讯。',
+        description: '探索太空相关岗位与项目门道，获取第一手资讯',
         peopleCount: '1,284 人在尝试',
         statusIcon: '⏰',
         statusText: '本周热度↑',
@@ -22,7 +22,7 @@ Page({
         id: 'challenge_002',
         tag: '校友',
         title: '连接 清华大学学生',
-        description: '对接顶尖学府群体, 建立学术与项目合作。',
+        description: '对接顶尖学府群体，建立学术与项目合作',
         peopleCount: '3,052',
         statusIcon: '⭐',
         statusText: '推荐',
@@ -32,7 +32,7 @@ Page({
         id: 'challenge_003',
         tag: '公务',
         title: '连接 公务员',
-        description: '了解政府工作体系与合作窗口。',
+        description: '了解政府工作体系与合作窗口',
         peopleCount: '876',
         statusIcon: '📍',
         statusText: '华东',
@@ -41,18 +41,22 @@ Page({
     ]
   },
 
-  onLoad() {
+  async onLoad() {
     this.initUserInfo();
     this.initMockData();
+    await this.loadHotChallenges();
   },
 
-  onShow() {
+  async onShow() {
     // 更新tabBar状态
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({
         selected: 0
       });
     }
+    
+    // 刷新热门挑战
+    await this.loadHotChallenges();
   },
 
   /**
@@ -78,6 +82,119 @@ Page({
    */
   initMockData() {
     initMockData();
+  },
+
+  /**
+   * 加载热门挑战
+   */
+  async loadHotChallenges() {
+    try {
+      const result = await wx.cloud.callFunction({
+        name: 'challenges',
+        data: {
+          action: 'getPopular',
+          data: { limit: 10 } // 多获取一些，用于去重后筛选
+        }
+      });
+      
+      if (result.result.success) {
+        const challenges = result.result.data;
+        
+        // 按目标名称去重，保留参与人数最多的
+        const uniqueChallenges = this.deduplicateChallengesByTarget(challenges);
+        
+        // 转换为首页显示格式
+        const hotChallenges = uniqueChallenges.slice(0, 5).map((challenge, index) => ({
+          id: challenge.challengeId,
+          tag: this.getDifficultyTag(challenge.difficulty),
+          title: `连接 ${challenge.target}`,
+          description: challenge.description || '寻找能够连接到目标的人，任何相关背景都可以参与',
+          peopleCount: `${challenge.participants?.length || 0} 人参与`,
+          statusIcon: challenge.status === 'completed' ? '✅' : '⏰',
+          statusText: challenge.status === 'completed' ? '已完成' : '进行中',
+          actionText: '去挑战'
+        }));
+        
+        // 如果云端数据不足5个，用默认数据补充
+        const defaultChallenges = this.data.hotChallenges;
+        const finalChallenges = [...hotChallenges];
+        
+        // 补充默认挑战，确保不重复
+        for (let i = 0; i < defaultChallenges.length && finalChallenges.length < 5; i++) {
+          const defaultChallenge = defaultChallenges[i];
+          const defaultTarget = defaultChallenge.title.replace('连接 ', '');
+          const exists = finalChallenges.some(hc => {
+            const hotTarget = hc.title.replace('连接 ', '');
+            return hotTarget === defaultTarget;
+          });
+          
+          if (!exists) {
+            finalChallenges.push(defaultChallenge);
+          }
+        }
+        
+        this.setData({
+          hotChallenges: finalChallenges
+        });
+      }
+    } catch (error) {
+      console.error('加载热门挑战失败:', error);
+      
+      // 显示网络错误提示
+      if (error.message && error.message.includes('Failed to fetch')) {
+        wx.showToast({
+          title: '网络连接失败',
+          icon: 'none',
+          duration: 2000
+        });
+      }
+      
+      // 保持默认的热门挑战数据
+    }
+  },
+
+  /**
+   * 按目标名称去重挑战
+   */
+  deduplicateChallengesByTarget(challenges) {
+    const targetMap = new Map();
+    
+    challenges.forEach(challenge => {
+      const target = challenge.target;
+      const participantCount = challenge.participants?.length || 0;
+      const viewCount = challenge.viewCount || 0;
+      
+      if (!targetMap.has(target)) {
+        targetMap.set(target, challenge);
+      } else {
+        const existing = targetMap.get(target);
+        const existingScore = (existing.participants?.length || 0) * 2 + (existing.viewCount || 0);
+        const currentScore = participantCount * 2 + viewCount;
+        
+        // 保留参与度更高的挑战（参与人数权重更高）
+        if (currentScore > existingScore) {
+          targetMap.set(target, challenge);
+        }
+      }
+    });
+    
+    return Array.from(targetMap.values());
+  },
+
+  /**
+   * 获取难度标签
+   */
+  getDifficultyTag(difficulty) {
+    if (!difficulty) return '普通';
+    
+    const tagMap = {
+      'easy': '≤2度',
+      'normal': '≤3度', 
+      'hard': '≤4度',
+      'very-hard': '≤6度'
+    };
+    
+    return tagMap[difficulty.level] || '≤3度';
   },
 
   /**

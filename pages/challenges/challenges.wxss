@@ -1,54 +1,47 @@
 /* pages/challenges/challenges.wxss */
-.container {
+.challenges-container {
+  width: 100%;
   min-height: 100vh;
   background: var(--primary-bg);
   padding-bottom: calc(120rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
-}
-
-/* 顶部栏 */
-.header {
-  background: var(--secondary-bg);
-  padding: 20rpx 30rpx;
-  text-align: center;
-  border-bottom: 1rpx solid var(--border-color);
-}
-
-.header-title {
-  display: block;
-  font-size: 36rpx;
-  font-weight: bold;
-  color: var(--primary-text);
-  margin-bottom: 8rpx;
-}
-
-.header-subtitle {
-  display: block;
-  font-size: 24rpx;
-  color: var(--secondary-text);
+  display: flex;
+  flex-direction: column;
 }
 
 /* 筛选标签 */
 .filter-section {
-  background: var(--card-bg);
-  padding: 20rpx 30rpx;
-  border-bottom: 1rpx solid var(--border-color);
+  width: 100%;
+  background: var(--primary-bg);
+  padding: 0;
+  box-sizing: border-box;
 }
 
 .filter-tabs {
   display: flex;
-  gap: 20rpx;
+  gap: 2%;
+  width: 100%;
+  justify-content: space-between;
+  background: var(--card-bg);
+  border-radius: 16rpx;
+  padding: 24rpx;
+  border: 1rpx solid var(--border-color);
+  box-shadow: var(--shadow-light);
+  margin: 20rpx 4% 0 4%;
+  box-sizing: border-box;
 }
 
 .filter-tab {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 16rpx 0;
+  padding: 16rpx 8rpx;
   border-radius: 8rpx;
   transition: all 0.3s ease;
   color: var(--secondary-text);
+  box-sizing: border-box;
 }
 
 .filter-tab.active {
@@ -60,11 +53,14 @@
   font-size: 26rpx;
   font-weight: 500;
   margin-bottom: 4rpx;
+  text-align: center;
+  word-break: keep-all;
 }
 
 .tab-count {
   font-size: 20rpx;
   color: var(--tertiary-text);
+  text-align: center;
 }
 
 .filter-tab.active .tab-count {
@@ -73,17 +69,22 @@
 
 /* 挑战列表 */
 .challenges-list {
-  padding: 20rpx 30rpx;
+  flex: 1;
+  padding: 20rpx 4%;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .challenge-item {
+  width: 100%;
   background: var(--card-bg);
   border-radius: 16rpx;
-  padding: 30rpx;
+  padding: 24rpx;
   margin-bottom: 20rpx;
   box-shadow: var(--shadow-light);
   border: 1rpx solid var(--border-color);
   transition: all 0.3s ease;
+  box-sizing: border-box;
 }
 
 .challenge-item:active {
@@ -94,8 +95,10 @@
 .challenge-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   margin-bottom: 20rpx;
+  width: 100%;
+  gap: 16rpx;
 }
 
 .challenge-title {
@@ -103,14 +106,19 @@
   font-weight: 600;
   color: var(--primary-text);
   flex: 1;
-  margin-right: 16rpx;
+  min-width: 0;
+  word-wrap: break-word;
+  word-break: break-all;
+  line-height: 1.3;
 }
 
 .challenge-status {
   font-size: 22rpx;
-  padding: 8rpx 16rpx;
+  padding: 8rpx 12rpx;
   border-radius: 20rpx;
   font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .challenge-status.ongoing {
@@ -130,6 +138,7 @@
 
 .challenge-info {
   margin-bottom: 20rpx;
+  width: 100%;
 }
 
 .info-row {
@@ -137,24 +146,31 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 12rpx;
+  width: 100%;
+  gap: 16rpx;
 }
 
 .info-label {
   font-size: 24rpx;
   color: var(--tertiary-text);
+  flex-shrink: 0;
 }
 
 .info-value {
   font-size: 24rpx;
   color: var(--secondary-text);
   font-weight: 500;
+  text-align: right;
+  word-wrap: break-word;
 }
 
 .challenge-actions {
   display: flex;
-  gap: 16rpx;
+  gap: 12rpx;
   justify-content: flex-end;
   align-items: center;
+  width: 100%;
+  flex-wrap: wrap;
 }
 
 .continue-btn {
@@ -164,8 +180,10 @@
   border-radius: 25rpx;
   height: 60rpx;
   font-size: 24rpx;
-  padding: 0 24rpx;
+  padding: 0 20rpx;
   box-shadow: var(--shadow-light);
+  min-width: 140rpx;
+  flex-shrink: 0;
 }
 
 .share-btn {
@@ -175,7 +193,9 @@
   border-radius: 25rpx;
   height: 60rpx;
   font-size: 24rpx;
-  padding: 0 24rpx;
+  padding: 0 20rpx;
+  min-width: 100rpx;
+  flex-shrink: 0;
 }
 
 .final-degree {
@@ -187,11 +207,13 @@
 /* 空状态 */
 .empty-state {
   text-align: center;
-  padding: 80rpx 40rpx;
+  padding: 80rpx 8%;
   background: var(--card-bg);
   border-radius: 16rpx;
-  margin: 40rpx 30rpx;
+  margin: 40rpx 4%;
   border: 1rpx solid var(--border-color);
+  width: calc(100% - 8%);
+  box-sizing: border-box;
 }
 
 .empty-text {
@@ -206,4 +228,70 @@
   font-size: 24rpx;
   color: var(--tertiary-text);
   line-height: 1.4;
+}
+
+/* 响应式布局 */
+/* 小屏幕优化 */
+@media (max-width: 320px) {
+  .filter-tabs {
+    margin: 16rpx 3% 0 3%;
+    padding: 20rpx;
+  }
+  
+  .challenges-list {
+    padding: 16rpx 3%;
+  }
+  
+  .challenge-item {
+    padding: 20rpx;
+  }
+  
+  .challenge-title {
+    font-size: 28rpx;
+  }
+  
+  .challenge-status {
+    font-size: 20rpx;
+    padding: 6rpx 10rpx;
+  }
+  
+  .challenge-actions {
+    gap: 8rpx;
+  }
+  
+  .continue-btn, .share-btn {
+    height: 56rpx;
+    font-size: 22rpx;
+    padding: 0 16rpx;
+    min-width: 120rpx;
+  }
+}
+
+/* 大屏幕优化 */
+@media (min-width: 768px) {
+  .filter-tabs {
+    margin: 24rpx 6% 0 6%;
+    padding: 32rpx;
+    max-width: 800rpx;
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: 24rpx;
+  }
+  
+  .challenges-list {
+    padding: 24rpx 6%;
+  }
+  
+  .challenge-item {
+    padding: 32rpx;
+    max-width: 800rpx;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  
+  .empty-state {
+    max-width: 600rpx;
+    margin-left: auto;
+    margin-right: auto;
+  }
 } 

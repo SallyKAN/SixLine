@@ -19,27 +19,50 @@ Page({
   /**
    * 加载挑战信息
    */
-  loadChallenge(challengeId) {
-    const challenges = storage.get('challenges', true) || [];
-    const challenge = challenges.find(function(c) {
-      return c.id === challengeId;
-    });
+  async loadChallenge(challengeId) {
+    console.log('分享页面加载挑战:', challengeId);
     
-    if (challenge) {
-      const progressWidth = Math.min((challenge.steps / 6) * 100, 100);
+    wx.showLoading({ title: '加载中...' });
+    
+    try {
+      const result = await wx.cloud.callFunction({
+        name: 'challenges',
+        data: {
+          action: 'get',
+          data: { challengeId }
+        }
+      });
       
-      this.setData({
-        challenge: challenge,
-        progressWidth: progressWidth
+      wx.hideLoading();
+      
+      if (result.result.success) {
+        const challenge = result.result.data;
+        const progressWidth = Math.min((challenge.steps / 6) * 100, 100);
+        
+        this.setData({
+          challenge: challenge,
+          progressWidth: progressWidth
+        });
+      } else {
+        throw new Error(result.result.error);
+      }
+    } catch (error) {
+      wx.hideLoading();
+      console.error('获取挑战失败:', error);
+      
+      wx.showModal({
+        title: '加载失败',
+        content: '挑战信息加载失败，请检查网络连接',
+        confirmText: '重试',
+        cancelText: '返回',
+        success: (res) => {
+          if (res.confirm) {
+            this.loadChallenge(challengeId);
+          } else {
+            wx.navigateBack();
+          }
+        }
       });
-    } else {
-      wx.showToast({
-        title: '挑战不存在',
-        icon: 'none'
-      });
-      setTimeout(function() {
-        wx.navigateBack();
-      }, 1500);
     }
   },
 
@@ -146,7 +169,7 @@ Page({
     this.setData({
       shareData: {
         title: `【浮络挑战】我正在尝试连接${challenge.target}，你能帮我吗？`,
-        path: `/pages/challenge/challenge?id=${challenge.id}&inviter=${inviterId}`
+        path: `/pages/challenge/challenge?id=${challenge.challengeId || challenge.id}&inviter=${inviterId}`
         // 移除imageUrl，使用默认分享图片
       }
     });
@@ -176,7 +199,7 @@ Page({
     this.setData({
       shareData: {
         title: `【浮络挑战】我正在尝试连接${challenge.target}，你能帮我吗？`,
-        path: `/pages/challenge/challenge?id=${challenge.id}&inviter=${inviterId}`
+        path: `/pages/challenge/challenge?id=${challenge.challengeId || challenge.id}&inviter=${inviterId}`
         // 移除imageUrl，使用默认分享图片
       }
     });
@@ -322,14 +345,14 @@ Page({
         const imagePath = await this.generateShareCard();
         resolve({
           title: `【浮络挑战】我正在尝试连接${this.data.challenge.target}，你能帮我吗？`,
-          path: `/pages/challenge/challenge?id=${this.data.challenge.id}&inviter=${inviterId}`,
+          path: `/pages/challenge/challenge?id=${this.data.challenge.challengeId || this.data.challenge.id}&inviter=${inviterId}`,
           imageUrl: imagePath
         });
       } catch (error) {
         console.error('生成分享图片失败:', error);
         resolve({
           title: `【浮络挑战】我正在尝试连接${this.data.challenge.target}，你能帮我吗？`,
-          path: `/pages/challenge/challenge?id=${this.data.challenge.id}&inviter=${inviterId}`
+          path: `/pages/challenge/challenge?id=${this.data.challenge.challengeId || this.data.challenge.id}&inviter=${inviterId}`
         });
       }
     });

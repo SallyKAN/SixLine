@@ -5,12 +5,15 @@ import storage from './services/utils/storage.js';
 
 App({
   onLaunch() {
+    // 初始化云开发
+    this.initCloud();
+
     // 展示本地存储能力
     const logs = wx.getStorageSync('logs') || []
     logs.unshift(Date.now())
     wx.setStorageSync('logs', logs)
 
-    // 初始化模拟数据
+    // 初始化模拟数据（作为备用）
     initMockData();
 
     // 初始化用户信息
@@ -23,6 +26,30 @@ App({
         console.log('微信登录成功:', res.code);
       }
     })
+  },
+
+  /**
+   * 初始化云开发
+   */
+  initCloud() {
+    if (!wx.cloud) {
+      console.error('请使用 2.2.3 或以上的基础库以使用云能力')
+      return
+    }
+    
+    // 尝试初始化云开发，如果失败则使用本地模式
+    try {
+      wx.cloud.init({
+        // 自动获取当前环境，无需手动配置环境ID
+        traceUser: true,
+      })
+      
+      console.log('云开发初始化成功')
+      this.globalData.cloudEnabled = true
+    } catch (error) {
+      console.warn('云开发初始化失败，使用本地模式:', error)
+      this.globalData.cloudEnabled = false
+    }
   },
 
   /**
@@ -70,6 +97,7 @@ App({
   },
 
   globalData: {
-    userInfo: null
+    userInfo: null,
+    cloudEnabled: false
   }
 })

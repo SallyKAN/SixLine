@@ -1,0 +1,229 @@
+/* pages/target-verification/target-verification.wxss */
+.container {
+  padding: 40rpx;
+  background-color: #f8f9fa;
+  min-height: 100vh;
+}
+
+.loading {
+  text-align: center;
+  padding: 200rpx;
+  color: #95a5a6;
+  font-size: 28rpx;
+}
+
+/* 头部信息 */
+.header {
+  text-align: center;
+  margin-bottom: 40rpx;
+}
+
+.title {
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #2c3e50;
+  display: block;
+  margin-bottom: 20rpx;
+}
+
+.subtitle {
+  font-size: 32rpx;
+  color: #667eea;
+  font-weight: bold;
+  display: block;
+  margin-bottom: 15rpx;
+}
+
+.description {
+  font-size: 26rpx;
+  color: #7f8c8d;
+  line-height: 1.5;
+}
+
+/* 挑战信息 */
+.challenge-info {
+  background: white;
+  border-radius: 20rpx;
+  padding: 30rpx;
+  margin-bottom: 40rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
+  border-left: 6rpx solid #667eea;
+}
+
+.challenge-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #2c3e50;
+  display: block;
+  margin-bottom: 15rpx;
+}
+
+.challenge-desc {
+  font-size: 26rpx;
+  color: #7f8c8d;
+  line-height: 1.5;
+  display: block;
+  margin-bottom: 15rpx;
+}
+
+.challenge-creator {
+  font-size: 24rpx;
+  color: #95a5a6;
+}
+
+/* 表单区域 */
+.form-section {
+  background: white;
+  border-radius: 20rpx;
+  padding: 40rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #2c3e50;
+}
+
+.section-desc {
+  font-size: 24rpx;
+  color: #95a5a6;
+  display: block;
+  margin-bottom: 30rpx;
+}
+
+.tips-btn {
+  background: rgba(102, 126, 234, 0.1);
+  color: #667eea;
+  font-size: 24rpx;
+  padding: 8rpx 16rpx;
+  border-radius: 20rpx;
+  border: none;
+  min-width: auto;
+  height: auto;
+}
+
+.tips-btn::after {
+  border: none;
+}
+
+/* 表单项 */
+.form-item {
+  margin-bottom: 40rpx;
+}
+
+.form-label {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #2c3e50;
+  display: block;
+  margin-bottom: 15rpx;
+}
+
+.form-input {
+  width: 100%;
+  height: 80rpx;
+  border: 2rpx solid #ecf0f1;
+  border-radius: 12rpx;
+  padding: 0 20rpx;
+  font-size: 28rpx;
+  background-color: #fafbfc;
+  color: #2c3e50;
+}
+
+.form-textarea {
+  width: 100%;
+  min-height: 150rpx;
+  border: 2rpx solid #ecf0f1;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  font-size: 28rpx;
+  background-color: #fafbfc;
+  color: #2c3e50;
+  line-height: 1.5;
+}
+
+.char-count {
+  display: block;
+  text-align: right;
+  font-size: 22rpx;
+  color: #95a5a6;
+  margin-top: 8rpx;
+}
+
+/* 联系方式 */
+.contact-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 25rpx;
+}
+
+.contact-label {
+  width: 120rpx;
+  font-size: 28rpx;
+  color: #2c3e50;
+  margin-right: 20rpx;
+}
+
+.contact-input {
+  flex: 1;
+  height: 70rpx;
+  border: 2rpx solid #ecf0f1;
+  border-radius: 12rpx;
+  padding: 0 20rpx;
+  font-size: 28rpx;
+  background-color: #fafbfc;
+  color: #2c3e50;
+}
+
+/* 隐私说明 */
+.privacy-notice {
+  background: rgba(39, 174, 96, 0.05);
+  border: 2rpx solid rgba(39, 174, 96, 0.2);
+  border-radius: 16rpx;
+  padding: 25rpx;
+  margin-bottom: 40rpx;
+}
+
+.privacy-text {
+  font-size: 26rpx;
+  font-weight: bold;
+  color: #27ae60;
+  display: block;
+  margin-bottom: 10rpx;
+}
+
+.privacy-desc {
+  font-size: 24rpx;
+  color: #27ae60;
+  line-height: 1.5;
+}
+
+/* 提交按钮 */
+.submit-btn {
+  width: 100%;
+  height: 88rpx;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  font-size: 32rpx;
+  font-weight: bold;
+  border-radius: 44rpx;
+  border: none;
+  margin-top: 20rpx;
+}
+
+.submit-btn.loading {
+  background: #bdc3c7;
+}
+
+.submit-btn::after {
+  border: none;
+}

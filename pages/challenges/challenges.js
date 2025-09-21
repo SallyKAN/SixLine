@@ -13,12 +13,12 @@ Page({
     filterText: ''
   },
 
-  onLoad() {
-    this.loadChallenges();
+  async onLoad() {
+    await this.loadChallenges();
   },
 
-  onShow() {
-    this.loadChallenges();
+  async onShow() {
+    await this.loadChallenges();
     // 更新tabBar状态
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({
@@ -28,27 +28,76 @@ Page({
   },
 
   /**
-   * 加载挑战列表
+   * 使用云函数加载挑战列表
    */
-  loadChallenges() {
-    const challenges = storage.get('challenges', true) || [];
+  async loadChallenges() {
+    wx.showLoading({ title: '加载中...' });
     
-    const processedChallenges = challenges.map(challenge => {
-      const statusText = this.getStatusText(challenge.status);
+    try {
+      const result = await wx.cloud.callFunction({
+        name: 'challenges',
+        data: {
+          action: 'list',
+          data: {
+            limit: 50,
+            orderBy: 'createTime',
+            order: 'desc'
+          }
+        }
+      });
       
-      return {
-        ...challenge,
-        statusText,
-        createTime: formatTime(challenge.createTime, 'MM-DD HH:mm')
-      };
-    });
+      wx.hideLoading();
+      
+      if (result.result.success) {
+        const challenges = result.result.data;
+        
+        const processedChallenges = challenges.map(challenge => {
+          const statusText = this.getStatusText(challenge.status);
+          
+          return {
+            ...challenge,
+            id: challenge.challengeId, // 兼容现有代码
+            statusText,
+            createTime: formatTime(challenge.createTime, 'MM-DD HH:mm')
+          };
+        });
 
-    this.setData({
-      challenges: processedChallenges
-    });
+        this.setData({
+          challenges: processedChallenges
+        });
 
-    this.updateFilterCounts();
-    this.filterChallenges();
+        this.updateFilterCounts();
+        this.filterChallenges();
+      } else {
+        throw new Error(result.result.error);
+      }
+    } catch (error) {
+      wx.hideLoading();
+      console.error('加载挑战列表失败:', error);
+      
+      // 使用本地存储作为备用
+      const challenges = storage.get('challenges', true) || [];
+      const processedChallenges = challenges.map(challenge => {
+        const statusText = this.getStatusText(challenge.status);
+        return {
+          ...challenge,
+          statusText,
+          createTime: formatTime(challenge.createTime, 'MM-DD HH:mm')
+        };
+      });
+
+      this.setData({
+        challenges: processedChallenges
+      });
+
+      this.updateFilterCounts();
+      this.filterChallenges();
+      
+      wx.showToast({
+        title: '网络异常，显示缓存数据',
+        icon: 'none'
+      });
+    }
   },
 
   /**

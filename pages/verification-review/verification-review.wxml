@@ -1,0 +1,78 @@
+<!--pages/verification-review/verification-review.wxml-->
+<view class="container">
+  <!-- 加载状态 -->
+  <view wx:if="{{loading}}" class="loading">
+    <text>加载中...</text>
+  </view>
+
+  <view wx:else>
+    <!-- 挑战信息 -->
+    <view wx:if="{{challenge}}" class="challenge-header">
+      <text class="challenge-title">挑战：{{challenge.target}}</text>
+      <text class="challenge-desc">收到的身份验证请求</text>
+    </view>
+
+    <!-- 验证列表 -->
+    <view wx:if="{{verifications.length > 0}}">
+      <view class="verification-item" wx:for="{{verifications}}" wx:key="_id" wx:for-index="index">
+        <view class="verification-header">
+          <image class="user-avatar" 
+                 src="{{item.userInfo.avatarUrl}}" 
+                 mode="aspectFill"></image>
+          <view class="user-info">
+            <text class="user-name">{{item.userInfo.nickName}}</text>
+            <text class="submit-time">{{formatTime(item.submitTime)}}</text>
+          </view>
+          <view class="status-badge {{item.status}}">
+            <text>{{getStatusText(item.status)}}</text>
+          </view>
+        </view>
+
+        <!-- 验证信息预览 -->
+        <view class="verification-preview">
+          <text class="preview-title">身份描述：</text>
+          <text class="preview-content">{{item.verificationInfo.identity}}</text>
+        </view>
+
+        <view class="verification-preview">
+          <text class="preview-title">身份凭证：</text>
+          <text class="preview-content">{{item.verificationInfo.credentials}}</text>
+        </view>
+
+        <!-- 操作按钮 -->
+        <view wx:if="{{item.status === 'pending'}}" class="action-buttons">
+          <button class="action-btn view-btn" 
+                  bindtap="onViewDetails"
+                  data-index="{{index}}">
+            查看详情
+          </button>
+          <button class="action-btn confirm-btn" 
+                  bindtap="onConfirmIdentity"
+                  data-verification-id="{{item._id}}"
+                  disabled="{{processing}}">
+            确认身份
+          </button>
+          <button class="action-btn reject-btn" 
+                  bindtap="onRejectIdentity"
+                  data-verification-id="{{item._id}}"
+                  disabled="{{processing}}">
+            拒绝
+          </button>
+        </view>
+
+        <!-- 处理结果 -->
+        <view wx:else class="result-info">
+          <text class="result-time">处理时间：{{formatTime(item.responseTime)}}</text>
+          <text wx:if="{{item.feedback}}" class="result-feedback">反馈：{{item.feedback}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view wx:else class="empty-state">
+      <text class="empty-icon">🔍</text>
+      <text class="empty-text">暂无身份验证请求</text>
+      <text class="empty-desc">当有人声称是你要找的目标时，验证请求会显示在这里</text>
+    </view>
+  </view>
+</view>

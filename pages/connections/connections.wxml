@@ -1,0 +1,186 @@
+<!--pages/connections/connections.wxml-->
+<view class="container">
+  <!-- 标签页导航 -->
+  <view class="tab-nav">
+    <view class="tab-item {{activeTab === 'received' ? 'active' : ''}}" 
+          bindtap="onTabChange" 
+          data-tab="received">
+      <text>收到的请求</text>
+      <view wx:if="{{receivedRequests.length > 0}}" class="badge">{{receivedRequests.length}}</view>
+    </view>
+    <view class="tab-item {{activeTab === 'sent' ? 'active' : ''}}" 
+          bindtap="onTabChange" 
+          data-tab="sent">
+      <text>发送的请求</text>
+    </view>
+    <view class="tab-item {{activeTab === 'established' ? 'active' : ''}}" 
+          bindtap="onTabChange" 
+          data-tab="established">
+      <text>已建立连接</text>
+      <view wx:if="{{establishedConnections.length > 0}}" class="badge success">{{establishedConnections.length}}</view>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view wx:if="{{loading}}" class="loading">
+    <text>加载中...</text>
+  </view>
+
+  <!-- 收到的连接请求 -->
+  <view wx:elif="{{activeTab === 'received'}}" class="tab-content">
+    <view wx:if="{{receivedRequests.length === 0}}" class="empty-state">
+      <text class="empty-icon">📬</text>
+      <text class="empty-text">暂无收到的连接请求</text>
+      <text class="empty-desc">当有人想要与你建立连接时，请求会显示在这里</text>
+    </view>
+    
+    <view wx:else>
+      <view class="request-item" wx:for="{{receivedRequests}}" wx:key="_id">
+        <view class="request-header">
+          <image class="requester-avatar" 
+                 src="{{item.metadata.requesterInfo.avatarUrl}}" 
+                 mode="aspectFill"></image>
+          <view class="request-info">
+            <text class="requester-name">{{item.metadata.requesterInfo.nickName}}</text>
+            <text class="connection-type">{{getConnectionTypeText(item.connectionType)}}</text>
+            <text class="request-time">{{formatTime(item.requestTime)}}</text>
+          </view>
+          <view class="request-status pending">
+            <text>{{getStatusText(item.status)}}</text>
+          </view>
+        </view>
+        
+        <view class="challenge-info">
+          <text class="challenge-title">来自挑战：{{item.metadata.challengeTitle}}</text>
+        </view>
+        
+        <view wx:if="{{item.message}}" class="request-message">
+          <text>{{item.message}}</text>
+        </view>
+        
+        <view class="request-actions">
+          <button class="action-btn primary" 
+                  bindtap="onRespondToRequest"
+                  data-connection-id="{{item._id}}">
+            回复请求
+          </button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 发送的连接请求 -->
+  <view wx:elif="{{activeTab === 'sent'}}" class="tab-content">
+    <view wx:if="{{sentRequests.length === 0}}" class="empty-state">
+      <text class="empty-icon">📤</text>
+      <text class="empty-text">暂无发送的连接请求</text>
+      <text class="empty-desc">你发起的连接请求会显示在这里</text>
+    </view>
+    
+    <view wx:else>
+      <view class="request-item" wx:for="{{sentRequests}}" wx:key="_id">
+        <view class="request-header">
+          <image class="requester-avatar" 
+                 src="/images/default-avatar.png" 
+                 mode="aspectFill"></image>
+          <view class="request-info">
+            <text class="requester-name">发送给目标用户</text>
+            <text class="connection-type">{{getConnectionTypeText(item.connectionType)}}</text>
+            <text class="request-time">{{formatTime(item.requestTime)}}</text>
+          </view>
+          <view class="request-status {{item.status}}">
+            <text>{{getStatusText(item.status)}}</text>
+          </view>
+        </view>
+        
+        <view class="challenge-info">
+          <text class="challenge-title">挑战：{{item.metadata.challengeTitle}}</text>
+        </view>
+        
+        <view wx:if="{{item.message}}" class="request-message">
+          <text>{{item.message}}</text>
+        </view>
+        
+        <view wx:if="{{item.responseTime}}" class="response-info">
+          <text class="response-time">回复时间：{{formatTime(item.responseTime)}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 已建立的连接 -->
+  <view wx:elif="{{activeTab === 'established'}}" class="tab-content">
+    <view wx:if="{{establishedConnections.length === 0}}" class="empty-state">
+      <text class="empty-icon">🤝</text>
+      <text class="empty-text">暂无已建立的连接</text>
+      <text class="empty-desc">成功建立的连接会显示在这里</text>
+    </view>
+    
+    <view wx:else>
+      <view class="connection-item" wx:for="{{establishedConnections}}" wx:key="_id">
+        <view class="connection-header">
+          <image class="connection-avatar" 
+                 src="{{item.metadata.requesterInfo.avatarUrl}}" 
+                 mode="aspectFill"></image>
+          <view class="connection-info">
+            <text class="connection-name">{{item.metadata.requesterInfo.nickName}}</text>
+            <text class="connection-type">{{getConnectionTypeText(item.connectionType)}}</text>
+            <text class="connection-time">建立于 {{formatTime(item.responseTime)}}</text>
+          </view>
+          <view class="connection-status confirmed">
+            <text>已连接</text>
+          </view>
+        </view>
+        
+        <view class="challenge-info">
+          <text class="challenge-title">通过挑战：{{item.metadata.challengeTitle}}</text>
+        </view>
+        
+        <!-- 联系方式 -->
+        <view wx:if="{{item.contactInfo}}" class="contact-info">
+          <text class="contact-title">联系方式：</text>
+          <view class="contact-list">
+            <view wx:if="{{item.contactInfo.wechat}}" class="contact-item">
+              <text class="contact-label">微信：</text>
+              <text class="contact-value" 
+                    bindtap="onCopyContact"
+                    data-contact="{{item.contactInfo.wechat}}"
+                    data-type="微信号">
+                {{item.contactInfo.wechat}}
+              </text>
+              <text class="copy-hint">点击复制</text>
+            </view>
+            <view wx:if="{{item.contactInfo.phone}}" class="contact-item">
+              <text class="contact-label">电话：</text>
+              <text class="contact-value"
+                    bindtap="onCopyContact"
+                    data-contact="{{item.contactInfo.phone}}"
+                    data-type="电话">
+                {{item.contactInfo.phone}}
+              </text>
+              <text class="copy-hint">点击复制</text>
+            </view>
+            <view wx:if="{{item.contactInfo.email}}" class="contact-item">
+              <text class="contact-label">邮箱：</text>
+              <text class="contact-value"
+                    bindtap="onCopyContact"
+                    data-contact="{{item.contactInfo.email}}"
+                    data-type="邮箱">
+                {{item.contactInfo.email}}
+              </text>
+              <text class="copy-hint">点击复制</text>
+            </view>
+          </view>
+        </view>
+        
+        <view class="connection-actions">
+          <button class="action-btn secondary" 
+                  bindtap="onViewConnection"
+                  data-connection-id="{{item._id}}">
+            查看详情
+          </button>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

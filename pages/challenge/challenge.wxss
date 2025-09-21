@@ -296,3 +296,28 @@
   font-size: 24rpx;
   color: var(--secondary-text);
 }
+
+/* 连接按钮样式 */
+.connect-btn-wrapper {
+  margin-top: 12rpx;
+}
+
+.connect-btn {
+  padding: 8rpx 16rpx;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  color: white;
+  font-size: 22rpx;
+  border-radius: 20rpx;
+  border: none;
+  min-width: auto;
+  height: auto;
+  line-height: 1.2;
+}
+
+.connect-btn::after {
+  border: none;
+}
+
+.connect-btn:hover {
+  background: linear-gradient(135deg, #5a6fd8, #6a4190);
+}

@@ -1,0 +1,155 @@
+<!--pages/target-verification/target-verification.wxml-->
+<view class="container">
+  <view wx:if="{{challenge}}" class="verification-form">
+    <!-- 头部信息 -->
+    <view class="header">
+      <text class="title">🎯 身份验证</text>
+      <text class="subtitle">证明你是"{{challenge.target}}"</text>
+      <text class="description">请提供相关信息帮助发起者确认你的身份</text>
+    </view>
+
+    <!-- 挑战信息 -->
+    <view class="challenge-info">
+      <text class="challenge-title">挑战目标：{{challenge.target}}</text>
+      <text class="challenge-desc" wx:if="{{challenge.description}}">{{challenge.description}}</text>
+      <text class="challenge-creator">发起者：{{challenge.creatorInfo.nickName}}</text>
+    </view>
+
+    <!-- 验证信息表单 -->
+    <view class="form-section">
+      <view class="section-header">
+        <text class="section-title">身份信息</text>
+        <button class="tips-btn" bindtap="showVerificationTips">💡 验证提示</button>
+      </view>
+      
+      <!-- 身份描述 -->
+      <view class="form-item">
+        <text class="form-label">身份描述 *</text>
+        <textarea 
+          class="form-textarea"
+          placeholder="请简单描述你的身份和背景，例如：我是某某公司的AI工程师..."
+          value="{{verificationInfo.identity}}"
+          data-field="identity"
+          bindinput="onVerificationInput"
+          maxlength="200"
+        ></textarea>
+        <text class="char-count">{{verificationInfo.identity.length}}/200</text>
+      </view>
+
+      <!-- 身份凭证 -->
+      <view class="form-item">
+        <text class="form-label">身份凭证 *</text>
+        <textarea 
+          class="form-textarea"
+          placeholder="请提供能证明身份的信息，如工作邮箱、LinkedIn资料、专业证书等..."
+          value="{{verificationInfo.credentials}}"
+          data-field="credentials"
+          bindinput="onVerificationInput"
+          maxlength="300"
+        ></textarea>
+        <text class="char-count">{{verificationInfo.credentials.length}}/300</text>
+      </view>
+
+      <!-- 相关经历 -->
+      <view class="form-item">
+        <text class="form-label">相关经历</text>
+        <textarea 
+          class="form-textarea"
+          placeholder="相关的工作经历、项目经验或专业背景..."
+          value="{{verificationInfo.experience}}"
+          data-field="experience"
+          bindinput="onVerificationInput"
+          maxlength="300"
+        ></textarea>
+        <text class="char-count">{{verificationInfo.experience.length}}/300</text>
+      </view>
+
+      <!-- 联系方式提示 -->
+      <view class="form-item">
+        <text class="form-label">联系方式提示</text>
+        <input 
+          class="form-input"
+          placeholder="如：我的邮箱是 xxx@company.com（不用填完整，给个提示即可）"
+          value="{{verificationInfo.contactHint}}"
+          data-field="contactHint"
+          bindinput="onVerificationInput"
+          maxlength="100"
+        />
+      </view>
+
+      <!-- 补充信息 -->
+      <view class="form-item">
+        <text class="form-label">补充信息</text>
+        <textarea 
+          class="form-textarea"
+          placeholder="其他任何有助于证明身份的信息..."
+          value="{{verificationInfo.additionalInfo}}"
+          data-field="additionalInfo"
+          bindinput="onVerificationInput"
+          maxlength="200"
+        ></textarea>
+        <text class="char-count">{{verificationInfo.additionalInfo.length}}/200</text>
+      </view>
+    </view>
+
+    <!-- 联系方式 -->
+    <view class="form-section">
+      <text class="section-title">联系方式</text>
+      <text class="section-desc">身份确认后将与发起者交换联系方式</text>
+      
+      <view class="contact-item">
+        <text class="contact-label">微信号</text>
+        <input 
+          class="contact-input" 
+          placeholder="请输入微信号"
+          value="{{contactInfo.wechat}}"
+          data-field="wechat"
+          bindinput="onContactInput"
+        />
+      </view>
+      
+      <view class="contact-item">
+        <text class="contact-label">手机号</text>
+        <input 
+          class="contact-input" 
+          placeholder="请输入手机号"
+          type="number"
+          value="{{contactInfo.phone}}"
+          data-field="phone"
+          bindinput="onContactInput"
+        />
+      </view>
+      
+      <view class="contact-item">
+        <text class="contact-label">邮箱</text>
+        <input 
+          class="contact-input" 
+          placeholder="请输入邮箱地址"
+          value="{{contactInfo.email}}"
+          data-field="email"
+          bindinput="onContactInput"
+        />
+      </view>
+    </view>
+
+    <!-- 隐私说明 -->
+    <view class="privacy-notice">
+      <text class="privacy-text">🔒 隐私保护</text>
+      <text class="privacy-desc">你的联系方式只有在发起者确认你的身份后才会被交换，我们严格保护你的隐私安全。</text>
+    </view>
+
+    <!-- 提交按钮 -->
+    <button 
+      class="submit-btn {{submitting ? 'loading' : ''}}" 
+      bindtap="onSubmitVerification"
+      disabled="{{submitting}}"
+    >
+      {{submitting ? '提交中...' : '提交身份验证'}}
+    </button>
+  </view>
+
+  <!-- 加载状态 -->
+  <view wx:else class="loading">
+    <text>加载中...</text>
+  </view>
+</view>

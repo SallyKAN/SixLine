@@ -3,5 +3,9 @@
     "tab-bar": "/components/tab-bar/tab-bar"
   },
   "navigationBarTitleText": "我的挑战",
+  "navigationBarBackgroundColor": "#1a1a1a",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#1a1a1a",
+  "backgroundTextStyle": "light",
   "enablePullDownRefresh": true
 }

@@ -74,4 +74,16 @@
     </button>
   </view>
 
+  <!-- 隐藏的canvas用于生成分享图片 -->
+  <canvas type="2d" id="shareCanvas" style="position: fixed; top: -9999px; left: -9999px; width: 600px; height: 800px;"></canvas>
+
+  <!-- 分享模态框 -->
+  <share-modal 
+    visible="{{showShareModal}}" 
+    challenge="{{newChallenge}}"
+    bind:close="hideShareModal"
+    bind:share="handleShare"
+    bind:setShareData="handleSetShareData">
+  </share-modal>
+
 </view>

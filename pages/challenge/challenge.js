@@ -1,41 +1,67 @@
-// pages/challenge/challenge.js
-import storage from '../../services/utils/storage.js';
-import { addChallengeParticipant, getChallengeUserChain } from '../../utils/mock-data.js';
-import { getCurrentUser, getUserDisplayName, getUserAvatar } from '../../utils/user-manager.js';
+// 使用云开发的挑战页面
+const app = getApp();
 
 Page({
   data: {
     challenge: null,
     inviterName: '',
+    pathUsers: [],
+    hasJoined: false,
+    loading: true,
     progressWidth: 0,
     progressText: '',
     participantsCount: 0,
     timeRemaining: '',
-    pathUsers: [],
-    isFollowing: false,
-    showShareModal: false,
-    shareData: null, // 新增分享数据
-    currentUser: null, // 当前用户信息
-    hasJoined: false // 是否已参与挑战
+    currentUserId: ''
   },
 
   onLoad(options) {
+    console.log('挑战页面加载，参数:', options);
+    
     const challengeId = options.id;
     const inviterId = options.inviter;
     
-    // 获取当前用户信息
-    this.loadCurrentUser();
+    console.log('解析后的参数 - challengeId:', challengeId, 'inviterId:', inviterId);
     
-    this.loadChallenge(challengeId);
-    this.loadInviterInfo(inviterId);
-    this.loadUserChain(challengeId);
-    this.calculateProgress();
+    if (!challengeId || challengeId === 'undefined') {
+      console.error('挑战ID无效:', challengeId);
+      wx.showModal({
+        title: '链接错误',
+        content: '分享链接有误，请重新获取分享链接',
+        confirmText: '返回',
+        showCancel: false,
+        success: () => {
+          wx.navigateBack();
+        }
+      });
+      return;
+    }
+    
+    this.challengeId = challengeId;
+    this.inviterId = inviterId;
+    
+    this.initPage();
+  },
+
+  async initPage() {
+    // 设置当前用户ID
+    const currentUser = app.globalData.userInfo;
+    if (currentUser) {
+      this.setData({
+        currentUserId: currentUser.id || currentUser.openid
+      });
+    }
+    
+    await this.loadChallengeFromCloud();
+    // 加载完挑战信息后再加载邀请人信息（依赖挑战数据）
+    this.loadInviterInfo();
+    this.updateProgress();
     this.updateTimeRemaining();
     
     // 定时更新倒计时
     this.timer = setInterval(() => {
       this.updateTimeRemaining();
-    }, 60000); // 每分钟更新一次
+    }, 60000);
   },
 
   onUnload() {
@@ -45,60 +71,133 @@ Page({
   },
 
   /**
-   * 加载当前用户信息
+   * 使用云函数加载挑战信息
    */
-  loadCurrentUser() {
-    const userInfo = getCurrentUser();
-    if (userInfo) {
-      this.setData({
-        currentUser: userInfo
-      });
-    }
-  },
-
-  /**
-   * 加载挑战信息
-   */
-  loadChallenge(challengeId) {
-    const challenges = storage.get('challenges', true) || [];
-    const challenge = challenges.find(c => c.id === challengeId);
+  async loadChallengeFromCloud() {
+    console.log('使用云函数加载挑战:', this.challengeId);
     
-    if (challenge) {
-      this.setData({
-        challenge: challenge
+    wx.showLoading({ title: '加载中...' });
+    
+    try {
+      const result = await wx.cloud.callFunction({
+        name: 'challenges',
+        data: {
+          action: 'get',
+          data: { challengeId: this.challengeId }
+        }
       });
       
-      // 检查当前用户是否已参与
-      if (this.data.currentUser) {
-        const hasJoined = challenge.participants && 
-          challenge.participants.some(p => p.id === this.data.currentUser.id);
-        this.setData({
-          hasJoined: hasJoined
+      wx.hideLoading();
+      
+      if (result.result.success) {
+        const challenge = result.result.data;
+        console.log('成功获取挑战:', challenge);
+        
+        // 转换参与者数据格式，确保显示字段正确
+        const pathUsers = (challenge.participants || []).map(participant => {
+          console.log('处理参与者:', participant);
+          console.log('头像URL:', participant.avatarUrl);
+          console.log('昵称:', participant.nickName);
+          
+          const avatarUrl = participant.avatarUrl;
+          
+          console.log('处理头像 - 原始URL:', avatarUrl);
+          
+          // 直接使用原始头像URL，让WXML和错误处理来决定显示方式
+          const hasAvatar = avatarUrl && avatarUrl.trim() && avatarUrl !== 'undefined';
+          
+          console.log('是否有头像URL:', hasAvatar);
+          
+          return {
+            id: participant.userId,
+            name: participant.nickName || participant.name || '匿名用户',
+            avatar: this.getParticipantEmoji(participant), // emoji备用头像
+            avatarUrl: hasAvatar ? avatarUrl.trim() : null, // 确保trim在JS中处理，WXML只判断null
+            isCreator: participant.isCreator
+          };
         });
+        
+        console.log('参与者原始数据:', challenge.participants);
+        console.log('转换后的路径用户:', pathUsers);
+        
+        this.setData({
+          challenge: challenge,
+          hasJoined: challenge.hasJoined,
+          pathUsers: pathUsers,
+          loading: false
+        });
+      } else {
+        throw new Error(result.result.error);
       }
-    } else {
-      wx.showToast({
-        title: '挑战不存在',
-        icon: 'none'
+    } catch (error) {
+      wx.hideLoading();
+      console.error('获取挑战失败:', error);
+      
+      wx.showModal({
+        title: '加载失败',
+        content: '挑战信息加载失败，请检查网络连接后重试',
+        confirmText: '重试',
+        cancelText: '返回',
+        success: (res) => {
+          if (res.confirm) {
+            this.loadChallengeFromCloud();
+          } else {
+            wx.navigateBack();
+          }
+        }
       });
-      setTimeout(() => {
-        wx.navigateBack();
-      }, 1500);
     }
   },
 
   /**
    * 加载邀请人信息
    */
-  loadInviterInfo(inviterId) {
-    if (inviterId && inviterId !== '我') {
-      // 使用用户管理工具获取邀请人名称
-      const inviterName = getUserDisplayName(inviterId);
+  loadInviterInfo() {
+    const challenge = this.data.challenge;
+    if (!challenge) {
       this.setData({
-        inviterName: inviterName
+        inviterName: '朋友'
+      });
+      return;
+    }
+
+    // 如果有创建者信息，使用创建者名字
+    if (challenge.creatorInfo && challenge.creatorInfo.nickName) {
+      this.setData({
+        inviterName: challenge.creatorInfo.nickName
+      });
+    } else if (challenge.participants && challenge.participants.length > 0) {
+      // 使用第一个参与者（通常是创建者）的名字
+      const creator = challenge.participants.find(p => p.isCreator) || challenge.participants[0];
+      this.setData({
+        inviterName: creator.nickName || creator.name || '朋友'
       });
     } else {
-      // 默认邀请人名称
+      // 如果inviterId不是'我'，尝试根据ID获取名字
+      const inviterId = this.inviterId;
+      if (inviterId && inviterId !== '我') {
+        // 可以在这里调用用户云函数获取邀请人信息
+        this.loadInviterFromCloud(inviterId);
+      } else {
+        this.setData({
+          inviterName: '朋友'
+        });
+      }
+    }
+  },
+
+  /**
+   * 从云端获取邀请人信息
+   */
+  async loadInviterFromCloud(inviterId) {
+    try {
+      // 这里可以调用users云函数获取邀请人信息
+      // 暂时使用简化逻辑
+      this.setData({
+        inviterName: '朋友'
+      });
+    } catch (error) {
+      console.error('获取邀请人信息失败:', error);
       this.setData({
         inviterName: '朋友'
       });
@@ -106,50 +205,230 @@ Page({
   },
 
   /**
-   * 加载用户链
+   * 参与挑战
    */
-  loadUserChain(challengeId) {
-    const pathUsers = getChallengeUserChain(challengeId);
-    
-    // 如果当前用户还没有参与，添加"你"到用户链末尾
-    if (!this.data.hasJoined && this.data.currentUser) {
-      pathUsers.push({
-        avatar: '🎯',
-        avatarUrl: this.data.currentUser.avatarUrl, // 使用当前用户的真实头像
-        name: '你',
-        id: 'current_user'
-      });
+  async onJoinChallenge() {
+    if (this.data.hasJoined) {
+      wx.showToast({ title: '已经参与过了', icon: 'none' });
+      return;
     }
-    
-    this.setData({
-      pathUsers: pathUsers
+
+    // 先检查用户是否有完整信息
+    const currentUser = app.globalData.userInfo;
+    if (!currentUser || !currentUser.nickName || !currentUser.avatarUrl) {
+      wx.showModal({
+        title: '完善信息',
+        content: '参与挑战前需要设置头像和昵称，是否前往个人中心设置？',
+        confirmText: '去设置',
+        cancelText: '取消',
+        success: (res) => {
+          if (res.confirm) {
+            wx.switchTab({
+              url: '/pages/profile/profile'
+            });
+          }
+        }
+      });
+      return;
+    }
+
+    wx.showLoading({ title: '参与中...' });
+
+    try {
+      // 先确保用户信息在云端
+      await this.ensureUserRegistered(currentUser);
+      
+      // 然后参与挑战
+      const result = await wx.cloud.callFunction({
+        name: 'challenges',
+        data: {
+          action: 'join',
+          data: {
+            challengeId: this.challengeId,
+            inviterId: this.inviterId
+          }
+        }
+      });
+
+      wx.hideLoading();
+
+      if (result.result.success) {
+        wx.showToast({ title: '参与成功！', icon: 'success' });
+        
+        // 立即重新加载挑战信息以更新参与路径
+        setTimeout(async () => {
+          await this.loadChallengeFromCloud();
+          this.updateProgress();
+        }, 1500);
+      } else {
+        wx.showToast({ 
+          title: result.result.error || '参与失败', 
+          icon: 'none' 
+        });
+      }
+    } catch (error) {
+      wx.hideLoading();
+      console.error('参与挑战失败:', error);
+      wx.showToast({ title: '网络错误，请重试', icon: 'none' });
+    }
+  },
+
+  /**
+   * 确保用户已注册到云端
+   */
+  async ensureUserRegistered(userInfo) {
+    try {
+      console.log('确保用户信息已注册到云端:', userInfo);
+      
+      const result = await wx.cloud.callFunction({
+        name: 'users',
+        data: {
+          action: 'register',
+          data: {
+            nickName: userInfo.nickName,
+            avatarUrl: userInfo.avatarUrl
+          }
+        }
+      });
+      
+      if (result.result.success) {
+        console.log('用户信息云端注册成功');
+      } else {
+        console.warn('用户信息云端注册失败:', result.result.error);
+      }
+    } catch (error) {
+      console.error('用户信息云端注册错误:', error);
+      // 不阻止参与流程，继续执行
+    }
+  },
+
+  /**
+   * 我就是目标 - 开始身份验证流程
+   */
+  async onIAmTarget() {
+    const challenge = this.data.challenge;
+    if (!challenge) return;
+
+    // 显示身份验证说明
+    wx.showModal({
+      title: '🎯 身份确认',
+      content: `你认为自己是"${challenge.target}"吗？\n\n请在下一步提供相关信息来证明你的身份，这将帮助发起者确认你确实是他们要找的人。`,
+      confirmText: '开始验证',
+      cancelText: '我再想想',
+      success: (res) => {
+        if (res.confirm) {
+          this.startTargetVerification();
+        }
+      }
     });
   },
 
   /**
-   * 计算进度
+   * 开始目标身份验证流程
    */
-  calculateProgress() {
+  startTargetVerification() {
+    wx.navigateTo({
+      url: `/pages/target-verification/target-verification?challengeId=${this.challengeId}`
+    });
+  },
+
+  /**
+   * 显示连接确认选项
+   */
+  showConnectionOptions() {
+    const challenge = this.data.challenge;
+    if (!challenge || !challenge.participants) return;
+    
+    // 找到创建者
+    const creator = challenge.participants.find(p => p.isCreator);
+    if (!creator) return;
+    
+    wx.showModal({
+      title: '建立连接',
+      content: `${creator.nickName}想要与你建立联系，是否愿意交换联系方式？`,
+      confirmText: '愿意',
+      cancelText: '不了',
+      success: (res) => {
+        if (res.confirm) {
+          this.navigateToConnectionConfirm(creator.userId);
+        } else {
+          wx.navigateBack();
+        }
+      }
+    });
+  },
+
+  /**
+   * 导航到连接确认页面
+   */
+  navigateToConnectionConfirm(targetUserId) {
+    wx.navigateTo({
+      url: `/pages/connection-confirm/connection-confirm?challengeId=${this.challengeId}&targetId=${targetUserId}&type=target_response`
+    });
+  },
+
+  /**
+   * 请求连接某个参与者
+   */
+  async onRequestConnection(e) {
+    const { userId, nickName } = e.currentTarget.dataset;
+    
+    wx.showModal({
+      title: '发起连接',
+      content: `是否要向${nickName}发起连接请求？`,
+      confirmText: '发起',
+      cancelText: '取消',
+      success: (res) => {
+        if (res.confirm) {
+          wx.navigateTo({
+            url: `/pages/connection-confirm/connection-confirm?challengeId=${this.challengeId}&targetId=${userId}&type=request&targetName=${nickName}`
+          });
+        }
+      }
+    });
+  },
+
+  /**
+   * 转发给可能认识的朋友
+   */
+  onShareToFriends() {
+    wx.showShareMenu({
+      withShareTicket: true,
+      menus: ['shareAppMessage']
+    });
+    
+    wx.showToast({
+      title: '点击右上角分享',
+      icon: 'none'
+    });
+  },
+
+  /**
+   * 关注挑战
+   */
+  onFollowChallenge() {
+    wx.showToast({
+      title: '关注功能开发中',
+      icon: 'none'
+    });
+  },
+
+  /**
+   * 更新进度显示
+   */
+  updateProgress() {
     const challenge = this.data.challenge;
     if (!challenge) return;
-    
-    const progressWidth = Math.min((challenge.steps / 6) * 100, 100);
-    const progressText = this.generateProgressText(challenge.steps);
-    const participantsCount = challenge.participants ? challenge.participants.length : 0;
-    
+
+    const steps = challenge.participants ? challenge.participants.length - 1 : 0;
+    const progressWidth = Math.min((steps / 6) * 100, 100);
+    const progressText = '●'.repeat(steps) + '○'.repeat(6 - steps);
+
     this.setData({
       progressWidth: progressWidth,
       progressText: progressText,
-      participantsCount: participantsCount
+      participantsCount: challenge.participants ? challenge.participants.length : 0
     });
-  },
-
-  /**
-   * 生成进度文本
-   */
-  generateProgressText(steps) {
-    const dots = '●'.repeat(steps) + '○'.repeat(6 - steps);
-    return dots;
   },
 
   /**
@@ -160,7 +439,7 @@ Page({
     if (!challenge) return;
     
     const now = new Date().getTime();
-    const endTime = new Date(challenge.createTime).getTime() + (7 * 24 * 60 * 60 * 1000); // 7天后
+    const endTime = new Date(challenge.createTime).getTime() + (7 * 24 * 60 * 60 * 1000);
     const remaining = endTime - now;
     
     if (remaining <= 0) {
@@ -176,82 +455,47 @@ Page({
     }
   },
 
-  /**
-   * 我就是目标
-   */
-  onIAmTarget() {
-    if (!this.data.currentUser) {
-      wx.showToast({
-        title: '请先登录',
-        icon: 'none'
-      });
-      return;
-    }
-
-    wx.showModal({
-      title: '🎉 恭喜！',
-      content: '你就是我们要找的目标！挑战成功！',
-      showCancel: false,
-      confirmText: '太棒了',
-      success: () => {
-        this.completeChallenge('target');
-      }
-    });
-  },
 
   /**
-   * 参与挑战
+   * 获取参与者emoji头像
    */
-  onJoinChallenge() {
-    if (!this.data.currentUser) {
-      wx.showToast({
-        title: '请先登录',
-        icon: 'none'
-      });
-      return;
+  getParticipantEmoji(participant) {
+    if (participant.isCreator) {
+      return '👑'; // 创建者用王冠
     }
-
-    if (this.data.hasJoined) {
-      wx.showToast({
-        title: '你已经参与了这个挑战',
-        icon: 'none'
-      });
-      return;
-    }
-
-    // 添加参与者
-    const updatedChallenge = addChallengeParticipant(this.data.challenge.id, this.data.currentUser);
     
-    if (updatedChallenge) {
-      // 更新本地数据
-      this.setData({
-        challenge: updatedChallenge,
-        hasJoined: true
-      });
-      
-      // 重新加载用户链和进度
-      this.loadUserChain(this.data.challenge.id);
-      this.calculateProgress();
-      
-      wx.showToast({
-        title: '参与成功！',
-        icon: 'success'
-      });
-    } else {
-      wx.showToast({
-        title: '参与失败，请重试',
-        icon: 'none'
-      });
-    }
+    // 根据参与顺序或其他特征选择不同emoji
+    const emojiList = ['👤', '👥', '🙋‍♂️', '🙋‍♀️', '👨‍💼', '👩‍💼'];
+    const hash = (participant.userId || '').length % emojiList.length;
+    return emojiList[hash];
+  },
+
+
+  /**
+   * 头像加载成功处理
+   */
+  onAvatarLoadSuccess(e) {
+    const index = e.currentTarget.dataset.index;
+    console.log('头像加载成功，索引:', index);
   },
 
   /**
-   * 转发给可能认识的朋友
+   * 头像加载错误处理
    */
-  onShareToFriends() {
-    this.setData({
-      showShareModal: true
-    });
+  onAvatarLoadError(e) {
+    const index = e.currentTarget.dataset.index;
+    console.error('头像加载失败，索引:', index, '错误:', e.detail);
+    
+    // 将对应用户的头像URL设为空，这样会显示emoji备用头像
+    const pathUsers = [...this.data.pathUsers]; // 创建副本
+    if (pathUsers[index]) {
+      console.log('头像加载失败，切换到emoji显示:', pathUsers[index].name, '原URL:', pathUsers[index].avatarUrl);
+      pathUsers[index].avatarUrl = ''; // 清空URL
+      this.setData({
+        pathUsers: pathUsers
+      });
+      console.log('已切换到emoji显示');
+    }
   },
 
   /**
@@ -264,211 +508,27 @@ Page({
   },
 
   /**
-   * 处理分享事件
-   */
-  handleShare(e) {
-    const { type, challenge } = e.detail;
-    
-    switch (type) {
-      case 'moments':
-        this.shareToMoments(challenge);
-        break;
-      case 'save':
-        this.saveShareImage(challenge);
-        break;
-    }
-    
-    this.hideShareModal();
-  },
-
-  /**
    * 处理设置分享数据
    */
   handleSetShareData(e) {
     const { shareData } = e.detail;
     
-    // 先生成分享卡片图片
-    this.generateShareCard().then(imagePath => {
-      // 设置分享数据，包含生成的图片
-      this.setData({
-        shareData: {
-          ...shareData,
-          imageUrl: imagePath // 添加生成的图片路径
-        }
-      });
-      
-      // 显示分享菜单
-      wx.showShareMenu({
-        withShareTicket: true,
-        menus: ['shareAppMessage']
-      });
-      
-      wx.showToast({
-        title: '点击右上角分享',
-        icon: 'none',
-        duration: 2000
-      });
-    }).catch(error => {
-      console.error('生成分享图片失败:', error);
-      // 如果生成图片失败，使用默认分享数据
-      this.setData({
-        shareData: shareData
-      });
-      
-      wx.showShareMenu({
-        withShareTicket: true,
-        menus: ['shareAppMessage']
-      });
-      
-      wx.showToast({
-        title: '点击右上角分享',
-        icon: 'none',
-        duration: 2000
-      });
+    // 设置分享数据
+    this.setData({
+      shareData: shareData
     });
-  },
-
-  /**
-   * 分享到朋友圈
-   */
-  shareToMoments(challenge) {
-    // 生成分享卡片并保存到相册
-    this.generateShareCard().then(function(imagePath) {
-      // 保存图片到相册
-      wx.saveImageToPhotosAlbum({
-        filePath: imagePath,
-        success: function() {
-          wx.showToast({
-            title: '分享卡片已保存到相册',
-            icon: 'success'
-          });
-        },
-        fail: function() {
-          wx.showToast({
-            title: '保存失败，请检查权限',
-            icon: 'none'
-          });
-        }
-      });
-    }).catch(function(error) {
-      console.error('生成分享卡片失败:', error);
-      wx.showToast({
-        title: '生成分享卡片失败',
-        icon: 'none'
-      });
-    });
-  },
-
-  /**
-   * 保存分享图片
-   */
-  saveShareImage(challenge) {
-    this.generateShareCard().then(function(imagePath) {
-      wx.saveImageToPhotosAlbum({
-        filePath: imagePath,
-        success: function() {
-          wx.showToast({
-            title: '图片已保存到相册',
-            icon: 'success'
-          });
-        },
-        fail: function() {
-          wx.showToast({
-            title: '保存失败，请检查权限',
-            icon: 'none'
-          });
-        }
-      });
-    }).catch(function(error) {
-      console.error('生成分享图片失败:', error);
-      wx.showToast({
-        title: '生成分享图片失败',
-        icon: 'none'
-      });
-    });
-  },
-
-  /**
-   * 生成分享卡片
-   */
-  generateShareCard() {
-    return new Promise(async (resolve, reject) => {
-      try {
-        const ShareCardGenerator = require('../../utils/share-card-generator.js').default;
-        const generator = new ShareCardGenerator();
-        const imagePath = await generator.generateShareCard(this.data.challenge);
-        resolve(imagePath);
-      } catch (error) {
-        console.error('生成分享卡片失败:', error);
-        reject(error);
-      }
-    });
-  },
-
-  /**
-   * 完成挑战
-   */
-  completeChallenge(type, contact = '') {
-    const challenge = this.data.challenge;
     
-    // 更新挑战状态
-    const challenges = storage.get('challenges', true) || [];
-    const challengeIndex = challenges.findIndex(c => c.id === challenge.id);
+    // 显示分享菜单
+    wx.showShareMenu({
+      withShareTicket: true,
+      menus: ['shareAppMessage']
+    });
     
-    if (challengeIndex !== -1) {
-      challenges[challengeIndex].steps += 1;
-      challenges[challengeIndex].status = type === 'target' ? 'completed' : 'ongoing';
-      challenges[challengeIndex].lastUpdate = new Date().toISOString();
-      
-      if (contact) {
-        challenges[challengeIndex].contacts = challenges[challengeIndex].contacts || [];
-        challenges[challengeIndex].contacts.push(contact);
-      }
-      
-      storage.set('challenges', challenges);
-    }
-    
-    // 显示成功页面
     wx.showToast({
-      title: type === 'target' ? '挑战成功！' : '连接建立成功！',
-      icon: 'success',
+      title: '点击右上角分享',
+      icon: 'none',
       duration: 2000
     });
-    
-    setTimeout(() => {
-      wx.navigateBack();
-    }, 2000);
-  },
-
-  /**
-   * 关注挑战
-   */
-  onFollowChallenge() {
-    const isFollowing = !this.data.isFollowing;
-    
-    this.setData({
-      isFollowing: isFollowing
-    });
-    
-    wx.showToast({
-      title: isFollowing ? '已关注挑战' : '已取消关注',
-      icon: 'success'
-    });
-    
-    if (isFollowing) {
-      // 保存关注状态
-      const followedChallenges = storage.get('followedChallenges', true) || [];
-      followedChallenges.push(this.data.challenge.id);
-      storage.set('followedChallenges', followedChallenges);
-    } else {
-      // 取消关注
-      const followedChallenges = storage.get('followedChallenges', true) || [];
-      const index = followedChallenges.indexOf(this.data.challenge.id);
-      if (index > -1) {
-        followedChallenges.splice(index, 1);
-        storage.set('followedChallenges', followedChallenges);
-      }
-    }
   },
 
   /**
@@ -493,39 +553,10 @@ Page({
         path: '/pages/index/index'
       };
     }
-    
-    // 生成分享图片
-    return new Promise(async (resolve) => {
-      try {
-        const imagePath = await this.generateShareCard();
-        resolve({
-          title: `【浮络挑战】${this.data.inviterName}邀请你帮忙连接${challenge.target}`,
-          path: `/pages/challenge/challenge?id=${challenge.id}&inviter=${this.data.currentUser ? this.data.currentUser.id : '我'}`,
-          imageUrl: imagePath
-        });
-      } catch (error) {
-        console.error('生成分享图片失败:', error);
-        resolve({
-          title: `【浮络挑战】${this.data.inviterName}邀请你帮忙连接${challenge.target}`,
-          path: `/pages/challenge/challenge?id=${challenge.id}&inviter=${this.data.currentUser ? this.data.currentUser.id : '我'}`
-        });
-      }
-    });
-  },
 
-  /**
-   * 分享到朋友圈
-   */
-  onShareTimeline() {
-    const challenge = this.data.challenge;
-    if (!challenge) {
-      return {
-        title: '浮络 - 发起连接挑战，验证浮络理论'
-      };
-    }
-    
     return {
-      title: `【浮络挑战】${this.data.inviterName}邀请你帮忙连接${challenge.target}`
+      title: `【浮络挑战】${this.data.inviterName}邀请你帮忙连接${challenge.target}`,
+      path: `/pages/challenge/challenge?id=${challenge.challengeId}&inviter=我`
     };
   }
 });

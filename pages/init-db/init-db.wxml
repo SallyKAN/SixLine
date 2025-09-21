@@ -1,0 +1,44 @@
+<!--数据库初始化页面-->
+<view class="container">
+  <view class="header">
+    <text class="title">数据库初始化</text>
+    <text class="subtitle">创建必要的数据库集合</text>
+  </view>
+  
+  <view class="content">
+    <text class="description">
+      点击下方按钮初始化数据库，创建以下集合：
+    </text>
+    
+    <view class="collections-list">
+      <view class="collection-item">• challenges - 挑战数据</view>
+      <view class="collection-item">• users - 用户数据</view>
+      <view class="collection-item">• target_verifications - 目标验证数据</view>
+      <view class="collection-item">• notifications - 通知数据</view>
+      <view class="collection-item">• connections - 连接数据</view>
+    </view>
+    
+    <button 
+      class="init-btn {{loading ? 'loading' : ''}}" 
+      bindtap="initDatabase"
+      disabled="{{loading}}"
+    >
+      {{loading ? '初始化中...' : '初始化数据库'}}
+    </button>
+    
+    <view wx:if="{{result}}" class="result">
+      <text class="result-title">初始化结果：</text>
+      <text class="result-message">{{result.message}}</text>
+      
+      <view wx:if="{{result.results}}" class="results-detail">
+        <text class="detail-title">详细信息：</text>
+        <view class="result-item" wx:for="{{result.results}}" wx:key="collection">
+          <text class="collection-name">{{item.collection}}:</text>
+          <text class="collection-status {{item.status === '创建成功' || item.status === '已存在' ? 'success' : 'error'}}">
+            {{item.status}}
+          </text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

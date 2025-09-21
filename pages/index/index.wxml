@@ -110,11 +110,13 @@
             wx:key="id" 
             bindtap="selectChallenge" 
             data-challenge="{{item}}">
-        <view class="card-header">
-          <view class="challenge-tag">{{item.tag}}</view>
-          <text class="challenge-title">{{item.title}}</text>
+        <view class="card-content">
+          <view class="card-header">
+            <view class="challenge-tag">{{item.tag}}</view>
+            <text class="challenge-title">{{item.title}}</text>
+          </view>
+          <text class="challenge-desc">{{item.description}}</text>
         </view>
-        <text class="challenge-desc">{{item.description}}</text>
         <view class="card-footer">
           <button class="action-btn">{{item.actionText}}</button>
         </view>

@@ -1,11 +1,5 @@
 <!--pages/challenges/challenges.wxml-->
-<view class="container">
-  <!-- 顶部栏 -->
-  <view class="header">
-    <text class="header-title">我的挑战</text>
-    <text class="header-subtitle">共 {{challenges.length}} 个挑战</text>
-  </view>
-
+<view class="challenges-container">
   <!-- 筛选标签 -->
   <view class="filter-section">
     <view class="filter-tabs">

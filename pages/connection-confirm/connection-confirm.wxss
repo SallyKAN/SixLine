@@ -1,0 +1,204 @@
+/* pages/connection-confirm/connection-confirm.wxss */
+.container {
+  padding: 40rpx;
+  background-color: #f8f9fa;
+  min-height: 100vh;
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 60rpx;
+}
+
+.title {
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #2c3e50;
+  display: block;
+  margin-bottom: 20rpx;
+}
+
+.subtitle {
+  font-size: 28rpx;
+  color: #7f8c8d;
+  line-height: 1.5;
+}
+
+.form-section {
+  background: white;
+  border-radius: 20rpx;
+  padding: 40rpx;
+  margin-bottom: 40rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #2c3e50;
+  display: block;
+  margin-bottom: 20rpx;
+}
+
+.section-desc {
+  font-size: 24rpx;
+  color: #95a5a6;
+  display: block;
+  margin-bottom: 30rpx;
+}
+
+/* 连接类型选择 */
+.radio-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+  padding: 20rpx 0;
+}
+
+.radio-item text {
+  margin-left: 20rpx;
+  font-size: 28rpx;
+  color: #2c3e50;
+}
+
+/* 消息输入 */
+.message-input {
+  width: 100%;
+  min-height: 200rpx;
+  border: 2rpx solid #ecf0f1;
+  border-radius: 12rpx;
+  padding: 20rpx;
+  font-size: 28rpx;
+  background-color: #fafbfc;
+}
+
+.char-count {
+  display: block;
+  text-align: right;
+  font-size: 24rpx;
+  color: #95a5a6;
+  margin-top: 10rpx;
+}
+
+/* 联系方式输入 */
+.contact-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 30rpx;
+}
+
+.contact-label {
+  width: 140rpx;
+  font-size: 28rpx;
+  color: #2c3e50;
+  margin-right: 20rpx;
+}
+
+.contact-input {
+  flex: 1;
+  height: 80rpx;
+  border: 2rpx solid #ecf0f1;
+  border-radius: 12rpx;
+  padding: 0 20rpx;
+  font-size: 28rpx;
+  background-color: #fafbfc;
+}
+
+/* 按钮样式 */
+.submit-btn, .confirm-btn {
+  width: 100%;
+  height: 88rpx;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  font-size: 32rpx;
+  font-weight: bold;
+  border-radius: 44rpx;
+  border: none;
+  margin-top: 40rpx;
+}
+
+.submit-btn.loading, .confirm-btn.loading {
+  background: #bdc3c7;
+}
+
+.button-group {
+  margin-top: 40rpx;
+}
+
+.cancel-btn, .reject-btn {
+  width: 100%;
+  height: 88rpx;
+  background: transparent;
+  color: #95a5a6;
+  font-size: 28rpx;
+  border: 2rpx solid #ecf0f1;
+  border-radius: 44rpx;
+  margin-top: 20rpx;
+}
+
+/* 请求详情 */
+.request-details {
+  background: white;
+  border-radius: 20rpx;
+  padding: 40rpx;
+  margin-bottom: 40rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.05);
+}
+
+.requester-info {
+  display: flex;
+  align-items: center;
+  margin-bottom: 30rpx;
+}
+
+.requester-avatar {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 40rpx;
+  margin-right: 20rpx;
+}
+
+.requester-text {
+  flex: 1;
+}
+
+.requester-name {
+  display: block;
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #2c3e50;
+  margin-bottom: 5rpx;
+}
+
+.connection-type {
+  font-size: 24rpx;
+  color: #667eea;
+  background: rgba(102, 126, 234, 0.1);
+  padding: 4rpx 12rpx;
+  border-radius: 12rpx;
+}
+
+.connection-path, .request-message {
+  margin-bottom: 30rpx;
+}
+
+.path-title, .message-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #2c3e50;
+  display: block;
+  margin-bottom: 10rpx;
+}
+
+.path-text, .message-content {
+  font-size: 26rpx;
+  color: #7f8c8d;
+  line-height: 1.5;
+}
+
+.message-content {
+  background: #f8f9fa;
+  padding: 20rpx;
+  border-radius: 12rpx;
+  border-left: 6rpx solid #667eea;
+}

@@ -47,6 +47,7 @@
   "editorType": "vscode",
   "cloudfunctionTemplateRoot": "cloudfunctionTemplate",
   "cloudfunctionRoot": "cloudfunctions/",
+  "cloudbaseRoot": "./",
   "enableCloudIncrementalCompilation": false,
   "srcMiniprogramRoot": "./",
   "miniprogramRoot": "./",

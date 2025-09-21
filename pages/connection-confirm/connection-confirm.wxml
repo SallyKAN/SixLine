@@ -1,0 +1,199 @@
+<!--pages/connection-confirm/connection-confirm.wxml-->
+<view class="container">
+  <!-- 发起连接请求 -->
+  <view wx:if="{{type === 'request'}}" class="request-form">
+    <view class="header">
+      <text class="title">向{{targetName}}发起连接</text>
+      <text class="subtitle">建立有意义的连接，拓展你的人脉网络</text>
+    </view>
+    
+    <!-- 连接类型选择 -->
+    <view class="form-section">
+      <text class="section-title">连接类型</text>
+      <radio-group bindchange="onConnectionTypeChange">
+        <label class="radio-item">
+          <radio value="professional" checked="{{connectionType === 'professional'}}" />
+          <text>职业交流</text>
+        </label>
+        <label class="radio-item">
+          <radio value="social" checked="{{connectionType === 'social'}}" />
+          <text>社交互动</text>
+        </label>
+        <label class="radio-item">
+          <radio value="collaboration" checked="{{connectionType === 'collaboration'}}" />
+          <text>合作机会</text>
+        </label>
+      </radio-group>
+    </view>
+    
+    <!-- 连接消息 -->
+    <view class="form-section">
+      <text class="section-title">连接消息 *</text>
+      <textarea 
+        class="message-input" 
+        placeholder="请简单介绍你希望建立连接的原因..."
+        value="{{message}}"
+        bindinput="onMessageInput"
+        maxlength="200"
+      ></textarea>
+      <text class="char-count">{{message.length}}/200</text>
+    </view>
+    
+    <button 
+      class="submit-btn {{loading ? 'loading' : ''}}" 
+      bindtap="onSubmitRequest"
+      disabled="{{loading}}"
+    >
+      {{loading ? '发送中...' : '发送连接请求'}}
+    </button>
+  </view>
+
+  <!-- 目标用户快速确认 -->
+  <view wx:elif="{{type === 'target_response'}}" class="target-response">
+    <view class="header">
+      <text class="title">🎉 挑战成功！</text>
+      <text class="subtitle">你可以选择与发起者建立连接，交换联系方式</text>
+    </view>
+    
+    <!-- 联系方式填写 -->
+    <view class="form-section">
+      <text class="section-title">你的联系方式</text>
+      <text class="section-desc">请至少填写一种联系方式用于交换</text>
+      
+      <view class="contact-item">
+        <text class="contact-label">微信号</text>
+        <input 
+          class="contact-input" 
+          placeholder="请输入微信号"
+          value="{{contactInfo.wechat}}"
+          data-field="wechat"
+          bindinput="onContactInfoInput"
+        />
+      </view>
+      
+      <view class="contact-item">
+        <text class="contact-label">手机号</text>
+        <input 
+          class="contact-input" 
+          placeholder="请输入手机号"
+          type="number"
+          value="{{contactInfo.phone}}"
+          data-field="phone"
+          bindinput="onContactInfoInput"
+        />
+      </view>
+      
+      <view class="contact-item">
+        <text class="contact-label">邮箱</text>
+        <input 
+          class="contact-input" 
+          placeholder="请输入邮箱地址"
+          value="{{contactInfo.email}}"
+          data-field="email"
+          bindinput="onContactInfoInput"
+        />
+      </view>
+    </view>
+    
+    <view class="button-group">
+      <button 
+        class="confirm-btn {{loading ? 'loading' : ''}}" 
+        bindtap="onQuickConfirm"
+        disabled="{{loading}}"
+      >
+        {{loading ? '建立连接中...' : '愿意建立连接'}}
+      </button>
+      <button class="cancel-btn" bindtap="onCancel">暂不建立</button>
+    </view>
+  </view>
+
+  <!-- 响应连接请求 -->
+  <view wx:elif="{{type === 'respond' && connectionRequest}}" class="respond-form">
+    <view class="header">
+      <text class="title">连接请求</text>
+      <text class="subtitle">{{connectionRequest.metadata.requesterInfo.nickName}}想要与你建立连接</text>
+    </view>
+    
+    <!-- 请求详情 -->
+    <view class="request-details">
+      <view class="requester-info">
+        <image 
+          class="requester-avatar" 
+          src="{{connectionRequest.metadata.requesterInfo.avatarUrl}}"
+          mode="aspectFill"
+        ></image>
+        <view class="requester-text">
+          <text class="requester-name">{{connectionRequest.metadata.requesterInfo.nickName}}</text>
+          <text class="connection-type">{{connectionRequest.connectionType === 'professional' ? '职业交流' : connectionRequest.connectionType === 'social' ? '社交互动' : '合作机会'}}</text>
+        </view>
+      </view>
+      
+      <view class="connection-path">
+        <text class="path-title">连接路径</text>
+        <text class="path-text">通过"{{connectionRequest.metadata.challengeTitle}}"挑战建立连接</text>
+      </view>
+      
+      <view class="request-message">
+        <text class="message-title">连接消息</text>
+        <text class="message-content">{{connectionRequest.message}}</text>
+      </view>
+    </view>
+    
+    <!-- 联系方式填写 -->
+    <view class="form-section">
+      <text class="section-title">你的联系方式</text>
+      <text class="section-desc">确认连接后将与对方交换联系方式</text>
+      
+      <view class="contact-item">
+        <text class="contact-label">微信号</text>
+        <input 
+          class="contact-input" 
+          placeholder="请输入微信号"
+          value="{{contactInfo.wechat}}"
+          data-field="wechat"
+          bindinput="onContactInfoInput"
+        />
+      </view>
+      
+      <view class="contact-item">
+        <text class="contact-label">手机号</text>
+        <input 
+          class="contact-input" 
+          placeholder="请输入手机号"
+          type="number"
+          value="{{contactInfo.phone}}"
+          data-field="phone"
+          bindinput="onContactInfoInput"
+        />
+      </view>
+      
+      <view class="contact-item">
+        <text class="contact-label">邮箱</text>
+        <input 
+          class="contact-input" 
+          placeholder="请输入邮箱地址"
+          value="{{contactInfo.email}}"
+          data-field="email"
+          bindinput="onContactInfoInput"
+        />
+      </view>
+    </view>
+    
+    <view class="button-group">
+      <button 
+        class="confirm-btn {{loading ? 'loading' : ''}}" 
+        bindtap="onConfirmConnection"
+        disabled="{{loading}}"
+      >
+        {{loading ? '确认中...' : '确认连接'}}
+      </button>
+      <button 
+        class="reject-btn {{loading ? 'loading' : ''}}" 
+        bindtap="onRejectConnection"
+        disabled="{{loading}}"
+      >
+        拒绝连接
+      </button>
+    </view>
+  </view>
+</view>

@@ -6,6 +6,10 @@
     "pages/create/create",
     "pages/share/share",
     "pages/profile/profile",
+    "pages/connection-confirm/connection-confirm",
+    "pages/connections/connections",
+    "pages/target-verification/target-verification",
+    "pages/verification-review/verification-review",
     "pages/logs/logs",
     "pages/test/test"
   ],

@@ -33,7 +33,7 @@ Page({
     this.loadChallengeStats();
   },
 
-  onShow() {
+  async onShow() {
     // 更新tabBar状态
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({
@@ -43,7 +43,9 @@ Page({
     
     // 刷新用户信息和统计数据
     this.initUserInfo();
-    this.loadChallengeStats();
+    
+    // 优先使用云端数据，失败时使用本地数据
+    await this.loadChallengeStatsFromCloud();
   },
 
   /**
@@ -84,7 +86,7 @@ Page({
   },
 
   /**
-   * 加载挑战统计数据
+   * 加载挑战统计数据（本地版本，作为备用）
    */
   loadChallengeStats() {
     const challenges = storage.get('challenges', true) || [];
@@ -96,7 +98,7 @@ Page({
 
     // 计算用户相关的挑战统计
     const userChallenges = challenges.filter(challenge => 
-      challenge.createdBy === currentUser.id
+      challenge.createdBy === currentUser.id || challenge.creator === currentUser.id
     );
 
     const completedChallenges = userChallenges.filter(challenge => 
@@ -107,7 +109,7 @@ Page({
     let connectionValue = 0;
     userChallenges.forEach(challenge => {
       if (challenge.status === 'completed' && challenge.steps) {
-        connectionValue += challenge.steps.length;
+        connectionValue += challenge.steps;
       }
     });
 
@@ -122,6 +124,43 @@ Page({
         successRate: successRate
       }
     });
+  },
+
+  /**
+   * 从云端加载挑战统计数据
+   */
+  async loadChallengeStatsFromCloud() {
+    console.log('从云端加载统计数据');
+    
+    try {
+      const result = await wx.cloud.callFunction({
+        name: 'users',
+        data: {
+          action: 'getStats'
+        }
+      });
+      
+      if (result.result.success) {
+        const stats = result.result.data;
+        console.log('云端统计数据:', stats);
+        
+        this.setData({
+          challengeStats: {
+            totalChallenges: stats.challengesCreated || 0,
+            completedChallenges: stats.completedChallenges || 0,
+            connectionValue: stats.connectionValue || 0,
+            successRate: stats.successRate || 0
+          }
+        });
+      } else {
+        console.warn('云端统计加载失败，使用本地数据');
+        this.loadChallengeStats();
+      }
+    } catch (error) {
+      console.error('云端统计加载错误:', error);
+      // 使用本地统计作为备用
+      this.loadChallengeStats();
+    }
   },
 
   /**
@@ -204,46 +243,100 @@ Page({
   },
 
   /**
-   * 验证并设置头像
+   * 验证并设置头像（统一上传到云存储）
    */
-  validateAndSetAvatar(avatarUrl) {
-    // 先尝试设置头像
-    const currentUserInfo = this.data.userInfo || {};
-    const userInfo = { ...currentUserInfo, avatarUrl };
+  async validateAndSetAvatar(avatarUrl) {
+    console.log('开始处理头像，统一上传到云存储:', avatarUrl);
     
-    this.setData({
-      userInfo
-    });
-    
-    // 如果是开发环境，直接跳过验证
-    if (this.isDevEnvironment()) {
-      console.log('开发环境：跳过头像验证');
-      wx.showToast({
-        title: '头像设置成功（开发环境）',
-        icon: 'success',
-        duration: 1000
+    try {
+      wx.showLoading({ title: '上传头像中...' });
+      
+      // 生成唯一的云存储路径
+      const timestamp = Date.now();
+      const randomStr = Math.random().toString(36).substr(2, 9);
+      const cloudPath = `avatars/${timestamp}-${randomStr}.jpg`;
+      
+      console.log('上传路径:', cloudPath);
+      
+      // 上传头像到云存储
+      const uploadResult = await wx.cloud.uploadFile({
+        cloudPath: cloudPath,
+        filePath: avatarUrl
       });
-      this.checkCanConfirm();
-      return;
-    }
-    
-    // 生产环境才进行验证
-    wx.getImageInfo({
-      src: avatarUrl,
-      success: (res) => {
-        console.log('头像验证成功:', res);
+      
+      // 设置文件为公开可读
+      if (uploadResult.fileID) {
+        try {
+          await wx.cloud.callFunction({
+            name: 'database',
+            data: {
+              action: 'setFilePublic',
+              fileID: uploadResult.fileID
+            }
+          });
+          console.log('文件权限设置为公开');
+        } catch (error) {
+          console.warn('设置文件权限失败:', error);
+          // 不影响主流程，继续使用
+        }
+      }
+      
+      wx.hideLoading();
+      
+      if (uploadResult.fileID) {
+        console.log('头像上传成功，云存储URL:', uploadResult.fileID);
+        
+        const currentUserInfo = this.data.userInfo || {};
+        const userInfo = { 
+          ...currentUserInfo, 
+          avatarUrl: uploadResult.fileID // 使用云存储URL
+        };
+        
+        this.setData({
+          userInfo
+        });
+        
         wx.showToast({
           title: '头像设置成功',
           icon: 'success',
           duration: 1000
         });
+        
         this.checkCanConfirm();
-      },
-      fail: (err) => {
-        console.error('头像验证失败:', err);
-        this.handleAvatarError('头像文件无法访问');
+      } else {
+        throw new Error('上传失败，未获得fileID');
       }
-    });
+    } catch (error) {
+      wx.hideLoading();
+      console.error('头像上传失败:', error);
+      
+      wx.showModal({
+        title: '头像上传失败',
+        content: `上传失败：${error.message}。是否使用临时头像继续？`,
+        confirmText: '使用临时头像',
+        cancelText: '重新选择',
+        success: (res) => {
+          if (res.confirm) {
+            // 使用临时头像
+            const currentUserInfo = this.data.userInfo || {};
+            const userInfo = { ...currentUserInfo, avatarUrl };
+            
+            this.setData({
+              userInfo
+            });
+            
+            wx.showToast({
+              title: '使用临时头像',
+              icon: 'none',
+              duration: 1500
+            });
+            
+            this.checkCanConfirm();
+          }
+          // 如果选择重新选择，什么都不做，让用户重新点击选择头像
+        }
+      });
+    }
   },
 
   /**
@@ -442,7 +535,7 @@ Page({
   /**
    * 确认授权
    */
-  confirmAuth() {
+  async confirmAuth() {
     console.log('开始确认授权');
     const { userInfo = {}, tempNickName } = this.data;
     
@@ -478,51 +571,63 @@ Page({
         return;
       }
 
-      // 获取或生成用户ID
-      let currentUser = getCurrentUser();
-      if (!currentUser || !currentUser.id) {
-        console.log('生成新用户ID');
-        currentUser = {
-          id: 'USER_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-          createTime: Date.now()
+      // 使用云函数注册/更新用户信息
+      wx.showLoading({ title: '保存中...' });
+      
+      const result = await wx.cloud.callFunction({
+        name: 'users',
+        data: {
+          action: 'register',
+          data: {
+            nickName: finalNickName,
+            avatarUrl: userInfo.avatarUrl
+          }
+        }
+      });
+      
+      wx.hideLoading();
+      
+      if (result.result.success) {
+        const cloudUserInfo = result.result.data;
+        
+        // 保存到本地（作为缓存）
+        const localUserInfo = {
+          id: cloudUserInfo._openid,
+          openid: cloudUserInfo._openid,
+          nickName: cloudUserInfo.nickName,
+          avatarUrl: cloudUserInfo.avatarUrl,
+          hasWechatAuth: true,
+          createTime: cloudUserInfo.createTime,
+          lastUpdateTime: Date.now()
         };
+        
+        setCurrentUser(localUserInfo);
+        app.updateUserInfo(localUserInfo);
+
+        this.setData({
+          userInfo: localUserInfo,
+          hasUserInfo: true,
+          showAuthModal: false,
+          isAuthorizing: false,
+          tempNickName: ''
+        });
+
+        wx.showToast({
+          title: '设置成功',
+          icon: 'success',
+          duration: 2000
+        });
+
+        console.log('用户信息云端保存成功');
+
+        // 刷新统计数据
+        await this.loadChallengeStatsFromCloud();
+      } else {
+        throw new Error(result.result.error);
       }
-
-      // 更新用户信息
-      const updatedUserInfo = {
-        ...currentUser,
-        avatarUrl: userInfo.avatarUrl,
-        nickName: finalNickName,
-        hasWechatAuth: true,
-        lastUpdateTime: Date.now()
-      };
-
-      console.log('保存用户信息:', updatedUserInfo);
-
-      // 保存用户信息
-      setCurrentUser(updatedUserInfo);
-      app.updateUserInfo(updatedUserInfo);
-
-      this.setData({
-        userInfo: updatedUserInfo,
-        hasUserInfo: true,
-        showAuthModal: false,
-        isAuthorizing: false,
-        tempNickName: '' // 清空临时昵称
-      });
-
-      wx.showToast({
-        title: '设置成功',
-        icon: 'success',
-        duration: 2000
-      });
-
-      console.log('授权完成，用户信息已保存');
-
-      // 刷新统计数据
-      this.loadChallengeStats();
       
     } catch (error) {
+      wx.hideLoading();
       console.error('授权过程出错:', error);
       wx.showToast({
         title: '设置失败，请重试',
