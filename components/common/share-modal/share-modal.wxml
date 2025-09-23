@@ -31,9 +31,8 @@
     <view class="share-options">
       <!-- 直接分享按钮 -->
       <button class="option-item share-button" 
-              open-type="share" 
-              data-type="friend"
-              bindtap="onDirectShare">
+              open-type="share"
+              data-type="friend">
         <view class="option-icon wechat">💬</view>
         <text class="option-text">直接分享</text>
       </button>

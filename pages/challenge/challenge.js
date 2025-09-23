@@ -16,21 +16,30 @@ Page({
   },
 
   onLoad(options) {
+    console.log('=== 挑战页面 onLoad 开始 ===');
     console.log('挑战页面加载，参数:', options);
+    console.log('当前页面路径:', getCurrentPages());
+    console.log('当前时间:', new Date().toISOString());
     
     const challengeId = options.id;
     const inviterId = options.inviter;
     
     console.log('解析后的参数 - challengeId:', challengeId, 'inviterId:', inviterId);
+    console.log('challengeId类型:', typeof challengeId);
+    console.log('challengeId是否为空:', !challengeId);
+    console.log('challengeId是否等于undefined字符串:', challengeId === 'undefined');
     
     if (!challengeId || challengeId === 'undefined') {
       console.error('挑战ID无效:', challengeId);
+      console.error('当前页面栈:', getCurrentPages().map(p => p.route));
+      
       wx.showModal({
         title: '链接错误',
-        content: '分享链接有误，请重新获取分享链接',
+        content: `分享链接有误，挑战ID无效: ${challengeId}。请重新获取分享链接`,
         confirmText: '返回',
         showCancel: false,
         success: () => {
+          console.log('用户点击返回，当前页面栈:', getCurrentPages().map(p => p.route));
           wx.navigateBack();
         }
       });
@@ -40,19 +49,29 @@ Page({
     this.challengeId = challengeId;
     this.inviterId = inviterId;
     
+    console.log('开始初始化页面，挑战ID:', this.challengeId);
+    console.log('=== 挑战页面 onLoad 结束，开始 initPage ===');
     this.initPage();
   },
 
   async initPage() {
+    console.log('=== initPage 开始 ===');
+    console.log('挑战ID:', this.challengeId);
+    console.log('邀请人ID:', this.inviterId);
+    
     // 设置当前用户ID
     const currentUser = app.globalData.userInfo;
+    console.log('当前用户信息:', currentUser);
     if (currentUser) {
       this.setData({
         currentUserId: currentUser.id || currentUser.openid
       });
     }
     
+    console.log('开始调用 loadChallengeFromCloud...');
     await this.loadChallengeFromCloud();
+    console.log('loadChallengeFromCloud 完成');
+    
     // 加载完挑战信息后再加载邀请人信息（依赖挑战数据）
     this.loadInviterInfo();
     this.updateProgress();
@@ -62,6 +81,8 @@ Page({
     this.timer = setInterval(() => {
       this.updateTimeRemaining();
     }, 60000);
+    
+    console.log('=== initPage 结束 ===');
   },
 
   onUnload() {
@@ -75,10 +96,16 @@ Page({
    */
   async loadChallengeFromCloud() {
     console.log('使用云函数加载挑战:', this.challengeId);
+    console.log('云开发是否启用:', wx.cloud ? '是' : '否');
     
     wx.showLoading({ title: '加载中...' });
     
     try {
+      console.log('开始调用云函数 challenges，参数:', {
+        action: 'get',
+        data: { challengeId: this.challengeId }
+      });
+      
       const result = await wx.cloud.callFunction({
         name: 'challenges',
         data: {
@@ -86,6 +113,8 @@ Page({
           data: { challengeId: this.challengeId }
         }
       });
+      
+      console.log('云函数调用结果:', result);
       
       wx.hideLoading();
       
@@ -132,16 +161,23 @@ Page({
     } catch (error) {
       wx.hideLoading();
       console.error('获取挑战失败:', error);
+      console.error('错误详情:', {
+        message: error.message,
+        stack: error.stack,
+        challengeId: this.challengeId
+      });
       
       wx.showModal({
         title: '加载失败',
-        content: '挑战信息加载失败，请检查网络连接后重试',
+        content: `挑战信息加载失败，挑战ID: ${this.challengeId}。请检查网络连接后重试`,
         confirmText: '重试',
         cancelText: '返回',
         success: (res) => {
+          console.log('用户选择:', res.confirm ? '重试' : '返回');
           if (res.confirm) {
             this.loadChallengeFromCloud();
           } else {
+            console.log('用户选择返回，当前页面栈:', getCurrentPages().map(p => p.route));
             wx.navigateBack();
           }
         }

@@ -225,6 +225,9 @@ Page({
           newChallenge: newChallenge
         });
 
+        // 立即设置分享数据，这样 open-type="share" 就能直接使用
+        this.setShareDataForDirectShare(newChallenge);
+
         // 延迟显示分享弹窗
         setTimeout(() => {
           this.showShareModal();
@@ -295,6 +298,29 @@ Page({
       success: true,
       data: challenge
     };
+  },
+
+  /**
+   * 设置直接分享数据
+   */
+  setShareDataForDirectShare(challenge) {
+    console.log('=== 设置直接分享数据 ===');
+    console.log('挑战数据:', challenge);
+    
+    const sharePath = `pages/challenge/challenge?id=${challenge.challengeId || challenge.id}`;
+    
+    console.log('分享路径:', sharePath);
+    console.log('分享标题:', `我正在挑战连接${challenge.target}，快来帮我一起完成挑战！`);
+    
+    // 设置分享数据到页面数据中
+    this.setData({
+      shareData: {
+        title: `我正在挑战连接${challenge.target}，快来帮我一起完成挑战！`,
+        path: sharePath
+      }
+    });
+    
+    console.log('直接分享数据设置完成');
   },
 
   /**
@@ -564,6 +590,68 @@ Page({
     if (this.data.shareData) {
       const shareData = this.data.shareData;
       console.log('使用动态分享数据:', shareData);
+      
+      // 如果有自定义图片，先生成分享卡片
+      if (this.data.newChallenge && !shareData.imageUrl) {
+        console.log('开始生成分享卡片图片...');
+        
+        // 生成分享卡片并返回Promise
+        return this.generateShareCard().then(imagePath => {
+          console.log('分享卡片生成成功，路径:', imagePath);
+          
+          // 上传到云存储
+          const cloudPath = `shareImages/${Date.now()}_${Math.random().toString(36).substr(2, 9)}.png`;
+          
+          return new Promise((resolve, reject) => {
+            wx.cloud.uploadFile({
+              cloudPath: cloudPath,
+              filePath: imagePath,
+              success: (uploadRes) => {
+                console.log('图片上传到云存储成功:', uploadRes);
+                
+                // 获取图片的临时链接
+                wx.cloud.getTempFileURL({
+                  fileList: [uploadRes.fileID],
+                  success: (urlRes) => {
+                    const tempFileURL = urlRes.fileList[0].tempFileURL;
+                    console.log('获取云存储图片链接成功:', tempFileURL);
+                    
+                    const finalShareData = {
+                      ...shareData,
+                      imageUrl: tempFileURL
+                    };
+                    
+                    console.log('最终分享数据（包含图片）:', finalShareData);
+                    resolve(finalShareData);
+                  },
+                  fail: (urlError) => {
+                    console.error('获取云存储图片链接失败:', urlError);
+                    // 如果获取链接失败，使用临时路径
+                    const finalShareData = {
+                      ...shareData,
+                      imageUrl: imagePath
+                    };
+                    resolve(finalShareData);
+                  }
+                });
+              },
+              fail: (uploadError) => {
+                console.error('图片上传失败:', uploadError);
+                // 如果上传失败，使用临时路径
+                const finalShareData = {
+                  ...shareData,
+                  imageUrl: imagePath
+                };
+                resolve(finalShareData);
+              }
+            });
+          });
+        }).catch(error => {
+          console.error('生成分享卡片失败:', error);
+          // 如果生成失败，返回基本分享数据
+          return shareData;
+        });
+      }
       
       // 验证分享数据
       console.log('分享数据验证:', {

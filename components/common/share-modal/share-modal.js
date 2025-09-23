@@ -57,11 +57,20 @@ Component({
       const currentUser = app.getUserInfo();
       const inviterId = currentUser ? currentUser.id : '我';
       
+      const sharePath = `pages/challenge/challenge?id=${this.data.challenge.challengeId || this.data.challenge.id}`;
+      
+      console.log('=== 分享给好友调试信息 ===');
+      console.log('挑战数据:', this.data.challenge);
+      console.log('挑战ID:', this.data.challenge.challengeId || this.data.challenge.id);
+      console.log('邀请人ID:', inviterId);
+      console.log('分享路径:', sharePath);
+      console.log('分享标题:', `我正在挑战连接${this.data.challenge.target}，快来帮我一起完成挑战！`);
+      
       // 设置分享数据到父页面
       this.triggerEvent('setShareData', {
         shareData: {
           title: `我正在挑战连接${this.data.challenge.target}，快来帮我一起完成挑战！`,
-          path: `/pages/challenge/challenge?id=${this.data.challenge.id}&inviter=${inviterId}`
+          path: sharePath
         }
       });
       
@@ -82,7 +91,7 @@ Component({
       this.triggerEvent('setShareData', {
         shareData: {
           title: `我正在挑战连接${this.data.challenge.target}，快来帮我一起完成挑战！`,
-          path: `/pages/challenge/challenge?id=${this.data.challenge.id}&inviter=${inviterId}`
+          path: `pages/challenge/challenge?id=${this.data.challenge.challengeId || this.data.challenge.id}&inviter=${inviterId}`
         }
       });
       
@@ -91,19 +100,30 @@ Component({
     },
 
     /**
-     * 直接分享 - 使用开放能力按钮
+     * 直接分享 - 手动触发分享
      */
     onDirectShare() {
+      console.log('=== 直接分享被点击 ===');
+      
       // 获取当前用户信息
       const app = getApp();
       const currentUser = app.getUserInfo();
       const inviterId = currentUser ? currentUser.id : '我';
       
+      const sharePath = `pages/challenge/challenge?id=${this.data.challenge.challengeId || this.data.challenge.id}`;
+      
+      console.log('=== 分享给好友调试信息 ===');
+      console.log('挑战数据:', this.data.challenge);
+      console.log('挑战ID:', this.data.challenge.challengeId || this.data.challenge.id);
+      console.log('邀请人ID:', inviterId);
+      console.log('分享路径:', sharePath);
+      console.log('分享标题:', `我正在挑战连接${this.data.challenge.target}，快来帮我一起完成挑战！`);
+      
       // 设置分享数据到父页面
       this.triggerEvent('setShareData', {
         shareData: {
           title: `我正在挑战连接${this.data.challenge.target}，快来帮我一起完成挑战！`,
-          path: `/pages/challenge/challenge?id=${this.data.challenge.challengeId || this.data.challenge.id}&inviter=${inviterId}`
+          path: sharePath
         }
       });
       
@@ -140,7 +160,7 @@ Component({
       const currentUser = app.getUserInfo();
       const inviterId = currentUser ? currentUser.id : '我';
       
-      const shareUrl = `pages/challenge/challenge?id=${this.data.challenge.id}&inviter=${inviterId}`;
+      const shareUrl = `/pages/challenge/challenge?id=${this.data.challenge.challengeId || this.data.challenge.id}&inviter=${inviterId}`;
       
       // 复制到剪贴板
       wx.setClipboardData({
